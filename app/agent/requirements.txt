@@ -1,16 +1,16 @@
 .
 agent-detector==2.0.0 ; sys_platform != 'emscripten'
     # via fastapi-cloud-cli
-agent-framework-core==1.26.0 ; sys_platform != 'emscripten'
+agent-framework-core==1.27.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
     #   agent-framework-foundry-hosting
     #   agent-framework-openai
     #   agent-framework-orchestrations
     #   banking-assistant-agent
-agent-framework-foundry==1.16.2 ; sys_platform != 'emscripten'
+agent-framework-foundry==2.0.0 ; sys_platform != 'emscripten'
     # via banking-assistant-agent
-agent-framework-foundry-hosting==1.0.0b261112 ; sys_platform != 'emscripten'
+agent-framework-foundry-hosting==1.0.0b261208 ; sys_platform != 'emscripten'
     # via banking-assistant-agent
 agent-framework-openai==1.18.2 ; sys_platform != 'emscripten'
     # via
@@ -62,8 +62,6 @@ azure-ai-agentserver-responses==2.4.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry-hosting
     #   banking-assistant-agent
-azure-ai-inference==1.0.0b9 ; sys_platform != 'emscripten'
-    # via agent-framework-foundry
 azure-ai-projects==2.6.1 ; sys_platform != 'emscripten'
     # via agent-framework-foundry
 azure-core==1.41.0 ; sys_platform != 'emscripten'
@@ -71,7 +69,6 @@ azure-core==1.41.0 ; sys_platform != 'emscripten'
     #   azure-ai-agentserver-core
     #   azure-ai-agentserver-invocations
     #   azure-ai-agentserver-responses
-    #   azure-ai-inference
     #   azure-ai-projects
     #   azure-core-tracing-opentelemetry
     #   azure-identity
@@ -86,6 +83,7 @@ azure-core-tracing-opentelemetry==1.0.0b13 ; sys_platform != 'emscripten'
     #   microsoft-opentelemetry
 azure-identity==1.27.0 ; sys_platform != 'emscripten'
     # via
+    #   agent-framework-foundry
     #   azure-ai-agentserver-core
     #   azure-ai-projects
     #   azure-monitor-opentelemetry-exporter
@@ -188,7 +186,6 @@ isodate==0.7.2 ; sys_platform != 'emscripten'
     # via
     #   azure-ai-agentserver-core
     #   azure-ai-agentserver-responses
-    #   azure-ai-inference
     #   azure-ai-projects
     #   azure-storage-blob
     #   msrest
@@ -511,7 +508,6 @@ typing-extensions==4.16.0 ; sys_platform != 'emscripten'
     #   agent-framework-core
     #   aiosignal
     #   anyio
-    #   azure-ai-inference
     #   azure-ai-projects
     #   azure-core
     #   azure-identity
