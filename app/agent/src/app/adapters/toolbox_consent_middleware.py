@@ -7,9 +7,8 @@ from uuid import uuid4
 
 from agent_framework import (
     AgentContext, AgentMiddleware, AgentResponse, AgentResponseUpdate, Content,
-    FunctionInvocationContext, FunctionMiddleware, Message, ResponseStream,
+    FunctionInvocationContext, FunctionMiddleware, Message, MiddlewareFailure, ResponseStream,
 )
-from agent_framework._middleware import MiddlewareFailure
 from agent_framework.exceptions import AgentFrameworkException
 from mcp.shared.exceptions import MCPError
 # The hosting package does not export this parser; the single-agent host uses the same one.
