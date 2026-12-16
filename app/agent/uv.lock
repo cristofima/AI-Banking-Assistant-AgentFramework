@@ -27,7 +27,7 @@ wheels = [
 
 [[package]]
 name = "agent-framework-core"
-version = "1.27.0"
+version = "1.28.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "msgspec", marker = "sys_platform != 'emscripten'" },
@@ -38,14 +38,14 @@ dependencies = [
     { name = "regex", marker = "sys_platform != 'emscripten'" },
     { name = "typing-extensions", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4e/8e/7eba76e3c227e773a3cf194f932fbf8b7cbdaf359ec6c8277c3f19bd868e/agent_framework_core-1.27.0.tar.gz", hash = "sha256:9d51aa65b87ac6e1cccba85398d1cadcbb462cda9f470c923bec0a0d62b85b38", size = 837033, upload-time = "2026-12-08T14:46:02.753Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/25/fd/b7542e6a35aa2e83d85af76772732d397b14637a31ddbf2881298832834a/agent_framework_core-1.28.0.tar.gz", hash = "sha256:8402a5d0c7da8c5bfc6c24c7c2fc3295a84c399de3308d933310e04f5df3f3f9", size = 857025, upload-time = "2026-12-15T21:07:05.04Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/14/5c/ea157687ea8d83aadee4b30c4fa9768b42344334a2e74d589dde1a0711e6/agent_framework_core-1.27.0-py3-none-any.whl", hash = "sha256:844a7c5ac604026c029014c3c3ce1f04a4c46a2e1d75ccf0bf7446df73b2203f", size = 898609, upload-time = "2026-12-08T14:46:33.087Z" },
+    { url = "https://files.pythonhosted.org/packages/58/f4/4c40b248ae3f4e29cdbf1a532c48ad42e68cc8fce020db45a1bc6c6520d6/agent_framework_core-1.28.0-py3-none-any.whl", hash = "sha256:bd2143854248e10b8a46c24586e585661cc14f6b8598b57fe2523e9fe45f01d5", size = 918698, upload-time = "2026-12-15T21:07:25.997Z" },
 ]
 
 [[package]]
 name = "agent-framework-foundry"
-version = "2.0.0"
+version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agent-framework-core", marker = "sys_platform != 'emscripten'" },
@@ -54,42 +54,55 @@ dependencies = [
     { name = "azure-ai-projects", marker = "sys_platform != 'emscripten'" },
     { name = "azure-identity", marker = "sys_platform != 'emscripten'" },
     { name = "httpx", marker = "sys_platform != 'emscripten'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/33/352dd3162b8076769b3020d7e58fbef2ef474b6204104dd8ad341003d50e/agent_framework_foundry-2.0.0.tar.gz", hash = "sha256:50ef7e3aa1474671fc51a1e0a0f474cdbd37b8f1a231035e6f44a27a018918ea", size = 62297, upload-time = "2026-12-08T14:46:07.833Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/cd/87e70db236d2ae24dbd349250a632e7226908f39cfaa78100b972263f280/agent_framework_foundry-2.0.0-py3-none-any.whl", hash = "sha256:e95394fc74caa0b64f47bf0d20cc2b4b579917ab633ffea1ed7d41b30a1a9daa", size = 63245, upload-time = "2026-12-08T14:46:37.641Z" },
-]
-
-[[package]]
-name = "agent-framework-foundry-hosting"
-version = "1.0.0b261208"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "agent-framework-core", marker = "sys_platform != 'emscripten'" },
-    { name = "azure-ai-agentserver-core", marker = "sys_platform != 'emscripten'" },
-    { name = "azure-ai-agentserver-invocations", marker = "sys_platform != 'emscripten'" },
-    { name = "azure-ai-agentserver-responses", marker = "sys_platform != 'emscripten'" },
-    { name = "httpx", marker = "sys_platform != 'emscripten'" },
     { name = "httpx2", marker = "sys_platform != 'emscripten'" },
     { name = "mcp", marker = "sys_platform != 'emscripten'" },
     { name = "tenacity", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e5/21/1691a32b38022d75ba0380fe8a63d194d76f6ba7cfeed69188f14d114d5d/agent_framework_foundry_hosting-1.0.0b261208.tar.gz", hash = "sha256:a0653a32de2934062677b75e4953058fd86d499c510f9e8216edf9dc37ea6ba6", size = 116626, upload-time = "2026-12-08T14:46:09.261Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/55/1a/28f50c5819b677db64ca8e877158b560004a44087d8cc86cda58e6503229/agent_framework_foundry-2.1.0.tar.gz", hash = "sha256:f163c3f9f680e748302d31f780f25e22ae3308eed5cb33a2094abd4b6bc3598d", size = 76784, upload-time = "2026-12-15T21:07:06.854Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7d/91/abcb891bf9edbd688ee808c94686b157bd55bcbf2da0430bc6e7cb85def9/agent_framework_foundry_hosting-1.0.0b261208-py3-none-any.whl", hash = "sha256:b5c7ed56404d3ecf28fc8516d0d59c6c310a814578632153d6e5040957850e39", size = 111219, upload-time = "2026-12-08T14:46:38.999Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/61/8f1209514fa3adcb329479e238a3cfa9a49b395afc23b82ebc610c049ef4/agent_framework_foundry-2.1.0-py3-none-any.whl", hash = "sha256:0041db94bb99d1717f67e17063e6e9408d586793a1f83ffe182cfb484c08637b", size = 78788, upload-time = "2026-12-15T21:07:27.667Z" },
+]
+
+[[package]]
+name = "agent-framework-foundry-hosting"
+version = "1.0.0rc1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "agent-framework-core", marker = "sys_platform != 'emscripten'" },
+    { name = "azure-ai-agentserver-core", marker = "sys_platform != 'emscripten'" },
+    { name = "mcp", marker = "sys_platform != 'emscripten'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/61/70/6bf71c88f53ee473cb8801df4ed2560723c561ffe370bbd70ffbf0fdf99e/agent_framework_foundry_hosting-1.0.0rc1.tar.gz", hash = "sha256:3a57903b6bceb645c58d88a28980f8e6946126bc54bfbaf8d888af25a7f2a347", size = 110235, upload-time = "2026-12-15T21:07:08.753Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/54/02/5b5ad7c43bbea0835b3974fc78f30a450f5791a90b68ace5de7ac2d06d8c/agent_framework_foundry_hosting-1.0.0rc1-py3-none-any.whl", hash = "sha256:dfb3e5a598ee05d3dfa875b46a49df9c2151de5ea2ef333e071387cdfc315298", size = 77647, upload-time = "2026-12-15T21:07:29.185Z" },
+]
+
+[[package]]
+name = "agent-framework-foundry-hosting-responses"
+version = "1.0.0rc1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "agent-framework-core", marker = "sys_platform != 'emscripten'" },
+    { name = "agent-framework-foundry-hosting", marker = "sys_platform != 'emscripten'" },
+    { name = "azure-ai-agentserver-core", marker = "sys_platform != 'emscripten'" },
+    { name = "azure-ai-agentserver-responses", marker = "sys_platform != 'emscripten'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d6/89/cd789dce721f0d1b77a44e1689aeb8fd1f82332c51d1461510fb7ac988c4/agent_framework_foundry_hosting_responses-1.0.0rc1.tar.gz", hash = "sha256:b4a47df08843b04057b1478303183d3a47a0f11db15fbb53188f7c44ac1cb40a", size = 80954, upload-time = "2026-12-15T21:07:12.937Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/af/b7b85dcdb42cd8b526c2f4e4aee9921271be17732adcc2115dcc2ec50af0/agent_framework_foundry_hosting_responses-1.0.0rc1-py3-none-any.whl", hash = "sha256:e165eceef94b731db2a81a405f7a87faf87da02ce5cb1072342e047c8160aca0", size = 84350, upload-time = "2026-12-15T21:07:34.097Z" },
 ]
 
 [[package]]
 name = "agent-framework-openai"
-version = "1.18.2"
+version = "1.19.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agent-framework-core", marker = "sys_platform != 'emscripten'" },
     { name = "openai", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d7/d9/d09025590ea8138d7dbe364133c4de4981878d4e5254a144005ac4d18924/agent_framework_openai-1.18.2.tar.gz", hash = "sha256:e88cd384af6cdc12a855425fd92d6131519550cc6157afc24796250af8ebb33e", size = 79711, upload-time = "2026-11-12T18:25:28.587Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f8/d3/30b1fa4374acb4250bdb25fd8fd078001e78b6e02083e62ebeb945648fb7/agent_framework_openai-1.19.0.tar.gz", hash = "sha256:224d3db2182a5f76351f03d4f2a291b441018e202eb0945fa61663d26a93d4ed", size = 83213, upload-time = "2026-12-15T21:07:15.568Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/e6/cb4bff3b07a50cec20585767c2e1034a1561b103dd290c5ac64f9ba8e87e/agent_framework_openai-1.18.2-py3-none-any.whl", hash = "sha256:f0522f10ced39f9956cdb55956582f1abcbfdda528cf7d9a02c46f2f73e09460", size = 84617, upload-time = "2026-11-12T18:26:08.062Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/b9/99d11e339a482d1b05069ff24cbc3c6638bbd574af09ce31deab3f3802c1/agent_framework_openai-1.19.0-py3-none-any.whl", hash = "sha256:45270c3a2fa4db871ae33f22b68ae89b7d74f1240f79ad60876d1281e0242b3f", size = 87606, upload-time = "2026-12-15T21:07:36.792Z" },
 ]
 
 [[package]]
@@ -298,21 +311,6 @@ wheels = [
 ]
 
 [[package]]
-name = "azure-ai-agentserver-invocations"
-version = "1.2.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "aiohttp", marker = "sys_platform != 'emscripten'" },
-    { name = "azure-ai-agentserver-core", marker = "sys_platform != 'emscripten'" },
-    { name = "azure-core", marker = "sys_platform != 'emscripten'" },
-    { name = "opentelemetry-api", marker = "sys_platform != 'emscripten'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/2a/9d/8662a3f597a10bdd8d6a607937be2dc3f6a76cdd061ff8f189291ca882d6/azure_ai_agentserver_invocations-1.2.0.tar.gz", hash = "sha256:e12e5bf6d948d9fe06c8c163cbd4d466f2e3936562380f1d608e8ee06d060bd3", size = 210107, upload-time = "2026-09-29T16:08:19.679Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/95/791e20fb25d2edc328e0243c563c00ce30453030282b838343acb16915ad/azure_ai_agentserver_invocations-1.2.0-py3-none-any.whl", hash = "sha256:df19af7d643aa678137ee938b819d158d2920f66e159990d465b4ef91c06a726", size = 59808, upload-time = "2026-09-29T16:08:21.516Z" },
-]
-
-[[package]]
 name = "azure-ai-agentserver-responses"
 version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -451,6 +449,7 @@ dependencies = [
     { name = "agent-framework-core", marker = "sys_platform != 'emscripten'" },
     { name = "agent-framework-foundry", marker = "sys_platform != 'emscripten'" },
     { name = "agent-framework-foundry-hosting", marker = "sys_platform != 'emscripten'" },
+    { name = "agent-framework-foundry-hosting-responses", marker = "sys_platform != 'emscripten'" },
     { name = "agent-framework-openai", marker = "sys_platform != 'emscripten'" },
     { name = "agent-framework-orchestrations", marker = "sys_platform != 'emscripten'" },
     { name = "azure-ai-agentserver-responses", marker = "sys_platform != 'emscripten'" },
@@ -471,10 +470,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agent-framework-core", specifier = "==1.27.0" },
-    { name = "agent-framework-foundry", specifier = "==2.0.0" },
-    { name = "agent-framework-foundry-hosting", specifier = "==1.0.0b261208" },
-    { name = "agent-framework-openai", specifier = "==1.18.2" },
+    { name = "agent-framework-core", specifier = "==1.28.0" },
+    { name = "agent-framework-foundry", specifier = "==2.1.0" },
+    { name = "agent-framework-foundry-hosting", specifier = "==1.0.0rc1" },
+    { name = "agent-framework-foundry-hosting-responses", specifier = "==1.0.0rc1" },
+    { name = "agent-framework-openai", specifier = "==1.19.0" },
     { name = "agent-framework-orchestrations", specifier = "==1.4.2" },
     { name = "azure-ai-agentserver-responses", specifier = "==2.4.0" },
     { name = "azure-identity", specifier = "==1.27.0" },
