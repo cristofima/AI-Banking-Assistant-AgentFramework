@@ -247,8 +247,8 @@ map and accepted ADRs for current decisions.
   noneditably; do not use `--no-emit-project`, flatten packages, or add `PYTHONPATH`
   or runtime `sys.path` repairs. Regenerate with the frozen export documented in
   [the agent guide](app/agent/README.md#hosted-source-dependency-installation).
-  Preserve the per-request `ResponsesHostServer(workflow=...)` factory, async telemetry
-  flush and 100-item history boundary, separate from checkpoints/snapshots.
+  Preserve the per-request `ResponsesWorkflowHostServer(workflow=...)` factory and async
+  telemetry flush. The workflow host has no transport-history cap; continuation uses checkpoints/snapshots.
 - A source ZIP need not contain site-packages. Check remote import paths and the
   actual startup exception before attributing HTTP 424 / `session_not_ready` to
   packaging. CI's isolated noneditable installation and CD's export check preserve
