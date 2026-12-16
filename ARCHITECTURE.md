@@ -92,7 +92,7 @@ dispute creation.
 
 ### `app/agent/src/app/`
 
-Root `app/agent/main.py` serves native `ResponsesHostServer(workflow=...)` locally
+Root `app/agent/main.py` serves native `ResponsesWorkflowHostServer(workflow=...)` locally
 and hosted, with a per-request workflow factory and a 100-item history boundary.
 `agents/azure_chat/hosted_workflow.py` builds the single `HandoffBuilder` workflow;
 `account_agent.py` and `transaction_agent.py` own specialist definitions. The host

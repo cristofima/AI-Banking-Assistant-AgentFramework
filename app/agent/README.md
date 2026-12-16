@@ -627,7 +627,7 @@ offline checkpoint tests do not establish live hosted acceptance.
 
 [The entrypoint](main.py) passes a request-aware factory and
 [a turn parser](src/app/adapters/responses_turn.py) to the native
-`ResponsesHostServer(workflow=..., parse_response=...)`. The factory builds a fresh
+`ResponsesWorkflowHostServer(workflow=..., parse_input=...)`. The factory builds a fresh
 workflow and fresh chat clients and Toolbox tools for every request, because the
 hosting resolver rejects any resource shared across requests; clients are deduplicated
 by deployment only inside one request. The runtime owns checkpoints and restores the
@@ -636,11 +636,16 @@ items as workflow replies and any other input as new messages.
 [Native-route tests](tests/test_native_responses_host.py) and
 [concurrency tests](tests/test_hosted_workflow.py) drive the real `/responses` route.
 
-The entrypoint explicitly retains a 100-item transport history limit because
-Responses 2.3.0 otherwise defaults to unlimited history. Workflow continuation uses
-checkpoints, not that transport history; fresh input and immutable intake snapshots
-are not truncated by this limit. [History tests](tests/test_responses_history.py)
-cover the 99/100/101 boundaries and prefetched history IDs.
+The workflow host has no transport-history limit setting, so the entrypoint no longer
+sets the 100-item cap that `ResponsesHostServer` accepted; the AgentServer default
+(unlimited) applies. Workflow continuation uses checkpoints, not that transport history,
+and the parser reads only the current turn's input. [History tests](tests/test_responses_history.py)
+cover the SDK context's 99/100/101 boundaries and prefetched history IDs, not the
+entrypoint configuration.
+
+The default consent-link allowlist accepts only `*.consent.azure-apihub.net` and
+`*.consent.azure-apim.net` origins; other links fail the response. Toolbox endpoints
+must be HTTPS hosts under `*.services.ai.azure.com` or `*.cognitiveservices.azure.com`.
 
 [Telemetry startup](src/app/telemetry.py) selects `AGENTSERVER_FLUSH_MODE=async`
 before host construction. Export runs off the event loop but remains awaited;

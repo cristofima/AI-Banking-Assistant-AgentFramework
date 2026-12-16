@@ -1,18 +1,23 @@
 .
 agent-detector==2.0.0 ; sys_platform != 'emscripten'
     # via fastapi-cloud-cli
-agent-framework-core==1.26.0 ; sys_platform != 'emscripten'
+agent-framework-core==1.28.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
     #   agent-framework-foundry-hosting
+    #   agent-framework-foundry-hosting-responses
     #   agent-framework-openai
     #   agent-framework-orchestrations
     #   banking-assistant-agent
-agent-framework-foundry==1.16.2 ; sys_platform != 'emscripten'
+agent-framework-foundry==2.1.0 ; sys_platform != 'emscripten'
     # via banking-assistant-agent
-agent-framework-foundry-hosting==1.0.0b261112 ; sys_platform != 'emscripten'
+agent-framework-foundry-hosting==1.0.0rc1 ; sys_platform != 'emscripten'
+    # via
+    #   agent-framework-foundry-hosting-responses
+    #   banking-assistant-agent
+agent-framework-foundry-hosting-responses==1.0.0rc1 ; sys_platform != 'emscripten'
     # via banking-assistant-agent
-agent-framework-openai==1.18.2 ; sys_platform != 'emscripten'
+agent-framework-openai==1.19.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
     #   banking-assistant-agent
@@ -24,7 +29,6 @@ aiohttp==3.13.5 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
     #   azure-ai-agentserver-core
-    #   azure-ai-agentserver-invocations
     #   azure-ai-agentserver-responses
     #   microsoft-opentelemetry
 aiosignal==1.4.0 ; sys_platform != 'emscripten'
@@ -54,24 +58,18 @@ attrs==26.1.0 ; sys_platform != 'emscripten'
 azure-ai-agentserver-core==2.3.1b1 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry-hosting
-    #   azure-ai-agentserver-invocations
+    #   agent-framework-foundry-hosting-responses
     #   azure-ai-agentserver-responses
-azure-ai-agentserver-invocations==1.2.0 ; sys_platform != 'emscripten'
-    # via agent-framework-foundry-hosting
 azure-ai-agentserver-responses==2.4.0 ; sys_platform != 'emscripten'
     # via
-    #   agent-framework-foundry-hosting
+    #   agent-framework-foundry-hosting-responses
     #   banking-assistant-agent
-azure-ai-inference==1.0.0b9 ; sys_platform != 'emscripten'
-    # via agent-framework-foundry
 azure-ai-projects==2.6.1 ; sys_platform != 'emscripten'
     # via agent-framework-foundry
 azure-core==1.41.0 ; sys_platform != 'emscripten'
     # via
     #   azure-ai-agentserver-core
-    #   azure-ai-agentserver-invocations
     #   azure-ai-agentserver-responses
-    #   azure-ai-inference
     #   azure-ai-projects
     #   azure-core-tracing-opentelemetry
     #   azure-identity
@@ -86,6 +84,7 @@ azure-core-tracing-opentelemetry==1.0.0b13 ; sys_platform != 'emscripten'
     #   microsoft-opentelemetry
 azure-identity==1.27.0 ; sys_platform != 'emscripten'
     # via
+    #   agent-framework-foundry
     #   azure-ai-agentserver-core
     #   azure-ai-projects
     #   azure-monitor-opentelemetry-exporter
@@ -163,13 +162,12 @@ httptools==0.8.0 ; sys_platform != 'emscripten'
 httpx==0.28.1 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
-    #   agent-framework-foundry-hosting
     #   banking-assistant-agent
     #   fastapi
     #   fastapi-cloud-cli
 httpx2==2.13.1 ; sys_platform != 'emscripten'
     # via
-    #   agent-framework-foundry-hosting
+    #   agent-framework-foundry
     #   mcp
     #   openai
 hypercorn==0.18.0 ; sys_platform != 'emscripten'
@@ -188,7 +186,6 @@ isodate==0.7.2 ; sys_platform != 'emscripten'
     # via
     #   azure-ai-agentserver-core
     #   azure-ai-agentserver-responses
-    #   azure-ai-inference
     #   azure-ai-projects
     #   azure-storage-blob
     #   msrest
@@ -208,6 +205,7 @@ markupsafe==3.0.3 ; sys_platform != 'emscripten'
     # via jinja2
 mcp==2.3.0 ; sys_platform != 'emscripten'
     # via
+    #   agent-framework-foundry
     #   agent-framework-foundry-hosting
     #   banking-assistant-agent
 mcp-types==2.3.0 ; sys_platform != 'emscripten'
@@ -240,7 +238,6 @@ opentelemetry-api==1.45.1 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-core
     #   azure-ai-agentserver-core
-    #   azure-ai-agentserver-invocations
     #   azure-core-tracing-opentelemetry
     #   azure-monitor-opentelemetry-exporter
     #   mcp
@@ -497,7 +494,7 @@ starlette==1.7.0 ; sys_platform != 'emscripten'
     #   mcp
     #   sse-starlette
 tenacity==9.1.4 ; sys_platform != 'emscripten'
-    # via agent-framework-foundry-hosting
+    # via agent-framework-foundry
 truststore==0.10.4 ; sys_platform != 'emscripten'
     # via
     #   httpcore2
@@ -511,7 +508,6 @@ typing-extensions==4.16.0 ; sys_platform != 'emscripten'
     #   agent-framework-core
     #   aiosignal
     #   anyio
-    #   azure-ai-inference
     #   azure-ai-projects
     #   azure-core
     #   azure-identity
