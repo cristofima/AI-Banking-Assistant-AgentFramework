@@ -3,12 +3,11 @@
 import asyncio
 
 from agent_framework import Workflow
-from agent_framework_foundry_hosting import HostedResponseRequest, ResponsesHostServer
-from azure.ai.agentserver.responses import ResponsesServerOptions
+from agent_framework.foundry import ResponsesRequest, ResponsesWorkflowHostServer
 
 from app.agents.azure_chat.hosted_workflow import build_hosted_workflow
 from app.adapters.foundry_chat import WorkflowFoundryChatClient
-from app.adapters.responses_turn import parse_response
+from app.adapters.responses_turn import parse_input
 from app.adapters.runtime_tools import build_toolbox_tools
 from app.common.internal_identity import BankingIdentityMiddleware
 from app.config.azure_credential import get_azure_credential
@@ -22,7 +21,7 @@ def _required_setting(value: str | None, name: str) -> str:
     return value
 
 
-def create_server() -> ResponsesHostServer:
+def create_server() -> ResponsesWorkflowHostServer:
     """Create the Responses host without connecting to external services."""
     credential = get_azure_credential()
     project_endpoint = _required_setting(
@@ -53,7 +52,7 @@ def create_server() -> ResponsesHostServer:
     )
     identity_secret = _required_setting(settings.INTERNAL_IDENTITY_SECRET, "INTERNAL_IDENTITY_SECRET")
 
-    def create_workflow(_request: HostedResponseRequest) -> Workflow:
+    def create_workflow(_request: ResponsesRequest) -> Workflow:
         # Native hosting rejects resources shared across requests, so clients are per request.
         clients: dict[str, WorkflowFoundryChatClient] = {}
 
@@ -79,11 +78,7 @@ def create_server() -> ResponsesHostServer:
     configure_telemetry_flush()
     if runtime == "local":
         enable_local_workflow_error_details()
-    server = ResponsesHostServer(
-        workflow=create_workflow,
-        parse_response=parse_response,
-        options=ResponsesServerOptions(default_fetch_history_count=100),
-    )
+    server = ResponsesWorkflowHostServer(workflow=create_workflow, parse_input=parse_input)
     if runtime == "foundry":
         server.add_middleware(BankingIdentityMiddleware)
     return server

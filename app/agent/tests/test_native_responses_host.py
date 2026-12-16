@@ -10,13 +10,13 @@ from agent_framework import (
 )
 from agent_framework.foundry import FoundryChatClient
 from agent_framework.orchestrations import HandoffBuilder
-from agent_framework_foundry_hosting import HostedResponseRequest, ResponsesHostServer
+from agent_framework.foundry import ResponsesRequest, ResponsesWorkflowHostServer
 from starlette.testclient import TestClient
 
 from app.adapters.checkpointed_handoff import CheckpointedHandoffBuilder
 from app.adapters.handoff_middleware import HandoffNarrationMiddleware
 from app.adapters.no_history_provider import NoHistoryProvider
-from app.adapters.responses_turn import parse_response
+from app.adapters.responses_turn import parse_input
 from app.agents.azure_chat.hosted_workflow import _has_completed_agent_response
 
 
@@ -56,7 +56,7 @@ def test_native_handoff_delivers_followup_to_specialist(
 
         return ResponseStream(updates(), finalizer=ChatResponse.from_updates)
 
-    def create_workflow(_request: HostedResponseRequest) -> Workflow:
+    def create_workflow(_request: ResponsesRequest) -> Workflow:
         client = FoundryChatClient(
             project_endpoint="https://example.services.ai.azure.com/api/projects/test",
             model="test-model", credential=MagicMock(),
@@ -79,7 +79,7 @@ def test_native_handoff_delivers_followup_to_specialist(
             termination_condition=_has_completed_agent_response,
         ).with_start_agent(triage).add_handoff(triage, [specialist, account]).build()
 
-    server = ResponsesHostServer(workflow=create_workflow, parse_response=parse_response)
+    server = ResponsesWorkflowHostServer(workflow=create_workflow, parse_input=parse_input)
 
     def run_turn(
         http: TestClient, text: str, previous_id: str | None,

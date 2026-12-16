@@ -16,12 +16,12 @@ from agent_framework import (
 )
 from agent_framework.foundry import FoundryChatClient
 from agent_framework.orchestrations import HandoffBuilder
-from agent_framework_foundry_hosting import HostedResponseRequest, ResponsesHostServer
+from agent_framework.foundry import ResponsesRequest, ResponsesWorkflowHostServer
 from agent_framework.exceptions import ToolExecutionException
 from starlette.testclient import TestClient
 
 from app.adapters.checkpointed_handoff import CheckpointedHandoffBuilder
-from app.adapters.responses_turn import parse_response
+from app.adapters.responses_turn import parse_input
 from app.agents.azure_chat.hosted_workflow import (
     TRIAGE_INSTRUCTIONS,
     _has_completed_agent_response,
@@ -386,7 +386,7 @@ def test_host_isolates_concurrent_workflow_requests(peer_outcome: str) -> None:
 
         return ResponseStream(updates(), finalizer=ChatResponse.from_updates)
 
-    def create_workflow(_request: HostedResponseRequest) -> Workflow:
+    def create_workflow(_request: ResponsesRequest) -> Workflow:
         client = FoundryChatClient(
             project_endpoint="https://example.services.ai.azure.com/api/projects/test",
             model="test-model", credential=MagicMock(),
@@ -409,7 +409,7 @@ def test_host_isolates_concurrent_workflow_requests(peer_outcome: str) -> None:
         workflows.append(workflow)
         return workflow
 
-    server = ResponsesHostServer(workflow=create_workflow, parse_response=parse_response)
+    server = ResponsesWorkflowHostServer(workflow=create_workflow, parse_input=parse_input)
 
     def post(http: TestClient, name: str) -> dict[str, Any]:
         reply = http.post("/responses", json={
@@ -586,8 +586,8 @@ def test_build_hosted_workflow_without_mcp_connections() -> None:
         "test-secret-key-with-at-least-32-bytes",
     )
 
-    server = ResponsesHostServer(
-        workflow=lambda _request: workflow, parse_response=parse_response,
+    server = ResponsesWorkflowHostServer(
+        workflow=lambda _request: workflow, parse_input=parse_input,
     )
 
     assert workflow.name == "banking_assistant_handoff"

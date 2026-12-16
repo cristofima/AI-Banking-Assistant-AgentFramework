@@ -8,13 +8,13 @@ from agent_framework import Agent, Workflow
 from agent_framework.exceptions import AgentFrameworkException
 from agent_framework.foundry import FoundryChatClient
 from agent_framework.orchestrations import HandoffBuilder
-from agent_framework_foundry_hosting import HostedResponseRequest, ResponsesHostServer
+from agent_framework.foundry import ResponsesRequest, ResponsesWorkflowHostServer
 from mcp import MCPError
 from starlette.testclient import TestClient
 
-from app.adapters.responses_turn import parse_response
+from app.adapters.responses_turn import parse_input
 
-CONSENT_LINK = "https://consent.example.test/authorize?state=synthetic"
+CONSENT_LINK = "https://synthetic.consent.azure-apihub.net/authorize?state=synthetic"
 
 
 class ConsentRequiredAgent(Agent):
@@ -31,7 +31,7 @@ class ConsentRequiredAgent(Agent):
 
 
 def test_native_host_does_not_surface_nested_agent_consent_as_challenge() -> None:
-    def create_workflow(_request: HostedResponseRequest) -> Workflow:
+    def create_workflow(_request: ResponsesRequest) -> Workflow:
         client = FoundryChatClient(
             project_endpoint="https://example.services.ai.azure.com/api/projects/test",
             model="test-model", credential=MagicMock(),
@@ -42,7 +42,7 @@ def test_native_host_does_not_surface_nested_agent_consent_as_challenge() -> Non
             participants=[triage, account], termination_condition=lambda _messages: True,
         ).with_start_agent(triage).add_handoff(triage, [account]).build()
 
-    server = ResponsesHostServer(workflow=create_workflow, parse_response=parse_response)
+    server = ResponsesWorkflowHostServer(workflow=create_workflow, parse_input=parse_input)
     with TestClient(server) as http:
         reply = http.post("/responses", json={
             "model": "test-model", "input": "Show my balance", "store": True,

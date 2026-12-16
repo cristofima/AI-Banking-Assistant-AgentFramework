@@ -6,7 +6,7 @@ import logging
 import os
 import sys
 
-_HOST_WORKFLOW_LOGGER = "agent_framework_foundry_hosting._workflow_responses"
+_HOST_WORKFLOW_LOGGER = "agent_framework_foundry_hosting_responses._responses_workflow"
 
 
 class _AttachActiveException(logging.Filter):

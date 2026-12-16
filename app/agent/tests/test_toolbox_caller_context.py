@@ -32,14 +32,14 @@ async def tools(
         return instance
 
     monkeypatch.setenv("MCP_IDENTITY_MODE", "hmac")
-    monkeypatch.setattr("agent_framework_foundry_hosting._toolbox.httpx.AsyncClient", client)
+    monkeypatch.setattr("agent_framework_foundry._toolbox.httpx.AsyncClient", client)
     monkeypatch.setattr(
         runtime_tools, "mcp_header_provider",
         lambda secret: lambda kwargs: {"Authorization": "synthetic-banking-bearer"},
     )
     try:
         yield runtime_tools.build_toolbox_tools(
-            "foundry", "https://example.test/api/projects/bank", None, "synthetic-secret",
+            "foundry", "https://example.services.ai.azure.com/api/projects/bank", None, "synthetic-secret",
         )
     finally:
         for instance in clients:

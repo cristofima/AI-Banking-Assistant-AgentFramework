@@ -73,7 +73,7 @@ def test_host_selects_and_reuses_clients(
         patch.object(main_responses_host, "WorkflowFoundryChatClient") as factory,
         patch.object(main_responses_host, "build_hosted_workflow") as workflow,
         patch.object(main_responses_host, "build_toolbox_tools") as toolbox,
-        patch.object(main_responses_host, "ResponsesHostServer") as server,
+        patch.object(main_responses_host, "ResponsesWorkflowHostServer") as server,
     ):
         factory.side_effect = lambda **kwargs: SimpleNamespace(**kwargs)
         tools = (MagicMock(), MagicMock())
@@ -85,7 +85,7 @@ def test_host_selects_and_reuses_clients(
 
         server.side_effect = construct_host
         host = main_responses_host.create_server()
-        assert server.call_args.kwargs["options"].default_fetch_history_count == 100
+        assert server.call_args.kwargs["parse_input"] is main_responses_host.parse_input
         if runtime == "foundry":
             host.add_middleware.assert_called_once_with(main_responses_host.BankingIdentityMiddleware)
         else:
@@ -150,7 +150,7 @@ def test_local_host_requires_direct_mcp_urls(
         patch.object(main_responses_host, "get_azure_credential", return_value=object()),
         patch.object(main_responses_host, "WorkflowFoundryChatClient"),
         patch.object(main_responses_host, "build_toolbox_tools") as toolbox,
-        patch.object(main_responses_host, "ResponsesHostServer") as server,
+        patch.object(main_responses_host, "ResponsesWorkflowHostServer") as server,
         pytest.raises(RuntimeError, match=missing_setting),
     ):
         main_responses_host.create_server()
@@ -185,7 +185,7 @@ def test_host_requires_specific_deployment_or_shared_fallback(
         patch.object(main_responses_host, "settings", configured),
         patch.object(main_responses_host, "get_azure_credential", return_value=object()),
         patch.object(main_responses_host, "WorkflowFoundryChatClient"),
-        patch.object(main_responses_host, "ResponsesHostServer") as server,
+        patch.object(main_responses_host, "ResponsesWorkflowHostServer") as server,
         pytest.raises(RuntimeError) as error,
     ):
         main_responses_host.create_server()

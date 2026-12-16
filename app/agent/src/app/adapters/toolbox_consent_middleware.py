@@ -12,7 +12,7 @@ from agent_framework import (
 from agent_framework.exceptions import AgentFrameworkException
 from mcp.shared.exceptions import MCPError
 # The hosting package does not export this parser; the single-agent host uses the same one.
-from agent_framework_foundry_hosting._responses import consent_url_from_error
+from agent_framework_foundry_hosting._consent import consent_url_from_error
 
 
 _TOOLBOX_ERRORS = (AgentFrameworkException, MCPError)
