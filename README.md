@@ -136,7 +136,7 @@ implementation from evidence still needed; it is not a claim of production readi
   end-to-end acceptance.
 - **Foundry evaluators:** a separate, non-blocking CI job scores the saved replay
   transcript with built-in quality and tool-use evaluators plus custom rubrics,
-  configured per case set in [judges.json](evals/judges.json). They are a report-only
+  configured per case set in [judges.json](evals/judging/judges.json). They are a report-only
   quality layer, uncalibrated, and not evidence of authorization, consent, locale or
   financial effects. See the
   [evaluation guide](evals/README.md#foundry-evaluators-report-only).
