@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Annotated, Any
 
-import httpx
+import httpx2
 import jwt
 from fastapi import Header, HTTPException
 from jwt import InvalidTokenError
@@ -22,8 +22,8 @@ def _unavailable() -> HTTPException:
     return HTTPException(status_code=503, detail={"code": "SERVICE_UNAVAILABLE"})
 
 
-def _auth_client() -> httpx.AsyncClient:
-    return httpx.AsyncClient(
+def _auth_client() -> httpx2.AsyncClient:
+    return httpx2.AsyncClient(
         base_url=os.environ.get("AUTH_USERS_ENDPOINT", "http://127.0.0.1:8090"),
         timeout=3.0, follow_redirects=False,
     )
@@ -37,7 +37,7 @@ async def introspect_token(token: str, internal_secret: str) -> Any:
                 "/internal/introspect", json={"token": token},
                 headers={"Authorization": f"Bearer {internal_secret}"},
             )
-    except httpx.RequestError:
+    except httpx2.RequestError:
         raise _unavailable() from None
     if response.status_code == 401:
         raise _invalid()

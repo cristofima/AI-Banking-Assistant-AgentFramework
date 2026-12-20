@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from collections.abc import Callable
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 
 from banking_shared import jwt_identity
@@ -40,10 +40,10 @@ def jwt_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def mock_introspection(
-    monkeypatch: pytest.MonkeyPatch, handler: Callable[[httpx.Request], httpx.Response],
+    monkeypatch: pytest.MonkeyPatch, handler: Callable[[httpx2.Request], httpx2.Response],
 ) -> None:
-    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx.AsyncClient(
-        base_url="http://auth", timeout=3, transport=httpx.MockTransport(handler)))
+    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx2.AsyncClient(
+        base_url="http://auth", timeout=3, transport=httpx2.MockTransport(handler)))
 
 
 def internal_authorization(expires_at: int) -> str:

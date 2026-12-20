@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-import httpx
+import httpx2
 import jwt
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -38,8 +38,8 @@ def environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def respond(monkeypatch: pytest.MonkeyPatch, status: int, body: Any) -> None:
-    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx.AsyncClient(
-        base_url="http://identity", transport=httpx.MockTransport(lambda request: httpx.Response(status, json=body)),
+    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx2.AsyncClient(
+        base_url="http://identity", transport=httpx2.MockTransport(lambda request: httpx2.Response(status, json=body)),
     ))
 
 
@@ -49,17 +49,17 @@ async def invoke(payload: dict[str, Any]) -> operator_identity.OperatorPrincipal
 
 async def test_every_operator_endpoint_introspects_each_request(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         assert request.url.path == "/internal/introspect"
         assert request.headers["Authorization"] == "Bearer synthetic-internal-secret"
         calls.append(request)
-        return httpx.Response(200, json=profile(claims()))
-    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx.AsyncClient(
-        base_url="http://identity", transport=httpx.MockTransport(handler), timeout=3,
+        return httpx2.Response(200, json=profile(claims()))
+    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx2.AsyncClient(
+        base_url="http://identity", transport=httpx2.MockTransport(handler), timeout=3,
     ))
     app = FastAPI()
     app.include_router(operator_routers.router, prefix="/api/operator/support-cases")
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://api") as client:
+    async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://api") as client:
         token = jwt.encode(claims(), SECRET, algorithm="HS256")
         # Validation still runs for all three routes before resource/service access.
         for path, method in [("?limit=0", "GET"), ("/missing", "GET"), ("/missing/claim", "POST")]:
@@ -112,10 +112,10 @@ async def test_controlled_identity_failure(monkeypatch: pytest.MonkeyPatch, stat
 
 
 async def test_network_failure_and_internal_bearer_denied(monkeypatch: pytest.MonkeyPatch) -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ReadTimeout("Synthetic timeout", request=request)
-    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx.AsyncClient(
-        base_url="http://identity", transport=httpx.MockTransport(handler),
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ReadTimeout("Synthetic timeout", request=request)
+    monkeypatch.setattr(jwt_identity, "_auth_client", lambda: httpx2.AsyncClient(
+        base_url="http://identity", transport=httpx2.MockTransport(handler),
     ))
     with pytest.raises(HTTPException) as error:
         await invoke(claims())
