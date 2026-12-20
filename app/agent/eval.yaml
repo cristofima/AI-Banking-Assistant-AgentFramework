@@ -3,11 +3,11 @@ agent:
     name: home-banking-agent
     kind: hosted
 dataset:
-    local_uri: C:\Factored\factored-hackathon-2026-cristopher-coronado\app\agent\datasets\held-out-identity-independent.jsonl
+    local_uri: datasets/held-out-identity-independent.jsonl
 evaluators:
     - name: smoke-core
       version: "1"
-      local_uri: evaluators\smoke-core\rubric_dimensions.json
+      local_uri: ../../evals/evaluators/smoke-core.json
 options:
     eval_model: gpt-5.4-mini
 max_samples: 15
