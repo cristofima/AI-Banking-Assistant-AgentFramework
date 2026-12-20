@@ -22,26 +22,28 @@ ci: &ci
 
 # Shared evaluation code: a change here can affect every area.
 evals_core: &evals_core
-  - 'evals/{pyproject.toml,uv.lock,scenarios.json}'
+  - 'evals/{pyproject.toml,uv.lock}'
+  - 'evals/datasets/scenarios.json'
   - 'evals/*.py'
   - 'evals/tests/**'
   - 'evals/src/banking_evals/*.py'
   - 'evals/src/banking_evals/historical/**'
 
 dispute: &dispute
-  - 'evals/dispute_cases.json'
+  - 'evals/datasets/dispute_cases.json'
   - 'evals/src/banking_evals/disputes/**'
 
 mcp_replay: &mcp_replay
-  - 'evals/replay_cases.json'
+  - 'evals/datasets/replay_cases.json'
   - 'evals/src/banking_evals/mcp/**'
 
 semantic: &semantic
-  - 'evals/semantic_*.json'
+  - 'evals/datasets/semantic_*.json'
+  - 'evals/judging/semantic_rubric.json'
   - 'evals/src/banking_evals/semantic/**'
 
 judges: &judges
-  - 'evals/judges*.json'
+  - 'evals/judging/judges*.json'
   - 'evals/evaluators/**'
   - 'evals/calibration/**'
   - 'evals/src/banking_evals/foundry/**'

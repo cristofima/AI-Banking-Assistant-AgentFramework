@@ -170,14 +170,14 @@ jobs:
         run: uv run --project evals --frozen --no-sync python -m pytest evals/tests/test_semantic_contracts.py evals/tests/test_semantic_dataset.py evals/tests/test_semantic_judge.py evals/tests/test_semantic_reports.py evals/tests/test_semantic_cli.py evals/tests/test_semantic_provider.py evals/tests/test_semantic_technical.py -q --junitxml=evals/results/semantic-technical-tests.xml
       - name: Evaluate saved synthetic trace without model calls
         if: ${{ !cancelled() }}
-        run: uv run --project evals --frozen --no-sync python -m banking_evals.semantic.technical --evidence evals/semantic_technical_evidence.json --output evals/results/semantic-technical.json
+        run: uv run --project evals --frozen --no-sync python -m banking_evals.semantic.technical --evidence evals/datasets/semantic_technical_evidence.json --output evals/results/semantic-technical.json
       - name: Upload deterministic technical evidence
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
           name: semantic-technical-offline-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            evals/semantic_technical_evidence.json
+            evals/datasets/semantic_technical_evidence.json
             evals/results/semantic-technical.json
             evals/results/semantic-technical-tests.xml
           retention-days: 14
@@ -244,7 +244,7 @@ jobs:
         run: |
           status=0
           uv run --project evals --frozen --no-sync python -m banking_evals.replay_summary --report evals/results/mcp-replay.json \
-            --dataset evals/replay_cases.json --output evals/results/replay-summary.md || status=$?
+            --dataset evals/datasets/replay_cases.json --output evals/results/replay-summary.md || status=$?
           cat evals/results/replay-summary.md >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
