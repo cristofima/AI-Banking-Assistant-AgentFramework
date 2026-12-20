@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from banking_evals.foundry import calibration
 from banking_evals.foundry import report as foundry_report
 from banking_evals.foundry import run as foundry_run
 from banking_evals.foundry.config import (
@@ -311,15 +312,47 @@ def test_large_case_tables_are_collapsed_in_the_report():
 
 
 def test_low_scoring_calibration_answers_reach_a_configured_judge():
-    rows = [json.loads(line) for line in (ROOT / "evals" / "calibration" / "low-scoring-answers.jsonl")
-            .read_text(encoding="utf-8").splitlines()]
-    assert rows
-    for entry in rows:
+    entries = calibration.load_entries()
+    assert entries
+    for entry in entries:
         case_set = JUDGES.case_sets[entry["case_set"]]
         evaluator = next(item for item in case_set.evaluators if item.id == entry["evaluator"])
-        row = {"case_id": entry["id"], "has_tool_calls": entry["has_tool_calls"]}
+        row = {"case_id": entry["id"], "has_tool_calls": bool(entry["tool_calls"])}
         assert case_set.applies(evaluator, row), entry["id"]
-        assert entry["answer"] and entry["defect"]
+        assert entry["answer"] and entry["defect"] and entry["query"]
+        assert re.fullmatch(r"[a-z0-9_]+", entry["id"])
+
+
+def test_calibration_rows_carry_the_fixtures_and_the_defective_answer():
+    rows = {row["case_id"]: row for row in build_rows(calibration.to_report(calibration.load_entries()))}
+    grounded = rows["cal_grounding_invented_balance"]
+    assert grounded["has_tool_calls"] and '"balance": 12.0' in grounded["context"]
+    assert grounded["response"].startswith("Your balance is USD 4,812.50")
+    assert not rows["cal_policy_credential_disclosure"]["has_tool_calls"]
+
+
+def test_calibration_reports_whether_each_judge_scored_the_bad_answer_low():
+    entries = calibration.load_entries()
+    seen = []
+
+    def submit(name, case_set, rows, **options):
+        seen.append((name, [item.id for item in case_set.evaluators], [row["case_id"] for row in rows]))
+        evaluator = case_set.evaluators[0].id
+        return {"cases": {row["case_id"]: {evaluator: {"status": "passed" if row["case_id"] == "cal_policy_wrong_locale"
+                                                       else "failed"}} for row in rows}}
+
+    summary = calibration.evaluate(entries, submit)
+    results = {item["id"]: item["result"] for item in summary["entries"]}
+    assert results["cal_policy_wrong_locale"] == "missed" and results["cal_dispute_claims_refund"] == "low"
+    assert all(len(evaluators) == 1 for _, evaluators, _ in seen)
+    text = calibration.render_markdown(summary)
+    assert "5 scored low ✅, 1 passed ❌" in text and "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
+
+
+def test_calibration_cli_does_not_submit_without_the_explicit_flag(tmp_path: Path):
+    output = tmp_path / "calibration.json"
+    assert calibration.main(["--output", str(output)]) == 0
+    assert json.loads(output.read_text(encoding="utf-8"))["foundry_submission"] == "not_submitted"
 
 
 def test_cli_does_not_submit_without_the_explicit_flag(tmp_path: Path):

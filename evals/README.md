@@ -364,7 +364,7 @@ runner splits evaluators into one run per (judged cases, item shape).
 | File | Purpose |
 | --- | --- |
 | [evaluators/](evaluators) | Custom rubric definitions (`type`, `scoring`, `dimensions`), the file `azd ai eval evaluator create <name> --from-file` accepts; the runner registers each under its file name and reuses an existing version with the same authored definition (`banking-policy`, `dispute-case-handling`, `smoke-core`) |
-| [calibration/](calibration) | Answers that must be scored low; an offline test checks that each reaches a configured judge |
+| [calibration/](calibration) | Known-bad answers with their query and tool fixtures that must be scored low; offline tests check that each reaches a configured judge, and the judged lane scores them in Foundry |
 
 The schema is generated from the models in `banking_evals.foundry.config`; regenerate
 it with `schema_text()` after changing them. Default evaluators are the individual
@@ -441,9 +441,14 @@ link to the run when it nears GitHub's size limit. The budget per PR is 12 repla
 (about 2 to 3 model calls each across triage and the specialist) plus up to 8 built-in
 and 1 rubric judge call per case and run, an unmeasured estimate that fits the
 `gpt-5.4` deployment capacity of 50; the Development-only judge deployment must hold
-the same headroom. Calibration answers in [calibration/](calibration) are checked
-offline only; they carry no query or tool fixtures, so scoring them in Foundry needs
-those fixtures first.
+the same headroom. The six known-bad answers in [calibration/](calibration) carry a
+synthetic query and tool fixtures; the lane scores each with its evaluator
+(`banking_evals.foundry.calibration`, billable with `--submit`) and the report marks every
+answer a judge passes, which keeps that judge from becoming blocking. Run it locally with:
+
+```powershell
+rtk proxy uv run --project evals --extra model python -m banking_evals.foundry.calibration --output evals\results\foundry-calibration.json --markdown-output evals\results\foundry-calibration.md --submit
+```
 
 A judge becomes blocking only after authorized calibration on known-good and
 known-bad transcripts and a recorded known-failure list. The semantic synthetic
