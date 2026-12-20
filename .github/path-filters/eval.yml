@@ -44,6 +44,7 @@ semantic: &semantic
 
 judges: &judges
   - 'evals/judging/judges*.json'
+  - 'evals/datasets/judged_cases.json'
   - 'evals/evaluators/**'
   - 'evals/calibration/**'
   - 'evals/src/banking_evals/foundry/**'
