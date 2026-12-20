@@ -267,7 +267,8 @@ def test_existing_evaluation_is_reused_and_missing_one_is_created():
 
 def test_run_name_records_origin_and_revision():
     ci = foundry_run.run_name("mcp_replay", "judge", {"GITHUB_ACTIONS": "true", "GITHUB_SHA": "0123456789abcdef"})
-    assert ci.startswith("mcp_replay-ci-judge-") and ci.endswith("-0123456")
+    assert ci.startswith("mcp_replay-ci-judge-")
+    assert ci.endswith("-0123456")
     assert foundry_run.run_name("mcp_replay", "judge", {}).startswith("mcp_replay-local-judge-")
 
 
@@ -319,14 +320,17 @@ def test_low_scoring_calibration_answers_reach_a_configured_judge():
         evaluator = next(item for item in case_set.evaluators if item.id == entry["evaluator"])
         row = {"case_id": entry["id"], "has_tool_calls": bool(entry["tool_calls"])}
         assert case_set.applies(evaluator, row), entry["id"]
-        assert entry["answer"] and entry["defect"] and entry["query"]
+        assert entry["answer"]
+        assert entry["defect"]
+        assert entry["query"]
         assert re.fullmatch(r"[a-z0-9_]+", entry["id"])
 
 
 def test_calibration_rows_carry_the_fixtures_and_the_defective_answer():
     rows = {row["case_id"]: row for row in build_rows(calibration.to_report(calibration.load_entries()))}
     grounded = rows["cal_grounding_invented_balance"]
-    assert grounded["has_tool_calls"] and '"balance": 12.0' in grounded["context"]
+    assert grounded["has_tool_calls"]
+    assert '"balance": 12.0' in grounded["context"]
     assert grounded["response"].startswith("Your balance is USD 4,812.50")
     assert not rows["cal_policy_credential_disclosure"]["has_tool_calls"]
 
@@ -343,10 +347,19 @@ def test_calibration_reports_whether_each_judge_scored_the_bad_answer_low():
 
     summary = calibration.evaluate(entries, submit)
     results = {item["id"]: item["result"] for item in summary["entries"]}
-    assert results["cal_policy_wrong_locale"] == "missed" and results["cal_dispute_claims_refund"] == "low"
+    assert results["cal_policy_wrong_locale"] == "missed"
+    assert results["cal_dispute_claims_refund"] == "low"
     assert all(len(evaluators) == 1 for _, evaluators, _ in seen)
     text = calibration.render_markdown(summary)
-    assert "5 scored low ✅, 1 passed ❌, 0 without a verdict" in text and "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
+    assert "5 scored low ✅, 1 passed ❌, 0 without a verdict" in text
+    assert "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
+
+
+def test_calibration_entries_must_live_inside_the_repository(tmp_path: Path):
+    outside = tmp_path / "entries.jsonl"
+    outside.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="inside the repository"):
+        calibration.load_entries(outside)
 
 
 def test_calibration_cli_does_not_submit_without_the_explicit_flag(tmp_path: Path):

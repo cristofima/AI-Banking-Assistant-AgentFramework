@@ -24,7 +24,11 @@ SYMBOLS = {"low": "✅", "missed": "❌", "skipped": "⏭️", "no_result": "—
 
 
 def load_entries(path: Path = DEFAULT_ENTRIES) -> list[dict[str, Any]]:
-    entries = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    root = repository_root().resolve()
+    resolved = path.resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError(f"Calibration entries must be inside the repository checkout: {root}")
+    entries = [json.loads(line) for line in resolved.read_text(encoding="utf-8").splitlines() if line.strip()]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError("Calibration entries need unique ids")
     return entries

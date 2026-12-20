@@ -110,6 +110,21 @@ def _cell(cell: dict[str, Any]) -> str:
         and cell["score"] is not None else symbol
 
 
+def _render_run(number: int, run: dict[str, Any], cases: dict[str, dict[str, dict[str, Any]]]) -> list[str]:
+    link = f"[Open the run in Foundry]({run['report_url'].replace(')', '%29')})" if run.get("report_url") else ""
+    state = "" if run["status"] == "completed" else f"run {run['status']}"
+    lines = [f"#### Run {number}: `{run.get('evaluation') or run['run_id']}`", "",
+             " · ".join(part for part in (link, state) if part) or "No portal link.", ""]
+    names = run["evaluators"]
+    collapse = len(cases) > COLLAPSE_AFTER
+    if collapse:
+        lines += [f"<details><summary>Results per case ({len(cases)} cases)</summary>", ""]
+    lines += ["| Case | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
+    lines += [f"| {case_id} | " + " | ".join(_cell(cells[name]) for name in names) + " |"
+              for case_id, cells in cases.items()]
+    return lines + (["", "</details>", ""] if collapse else [""])
+
+
 def render_markdown(summary: dict[str, Any]) -> str:
     """The PR comment and job summary section for one case set: one table per Foundry run.
 
@@ -123,19 +138,8 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines += [f"{len(cases)} cases: {statuses.count('passed')} ✅ passed, {statuses.count('failed')} ❌ failed, "
                   f"{statuses.count('known_failure')} ⚠️ excused, {statuses.count('skipped')} ⏭️ skipped, "
                   f"{statuses.count('excluded')} ⊘ excluded, {statuses.count('errored')} without result.", ""]
-    collapse = len(cases) > COLLAPSE_AFTER
     for number, run in enumerate(summary.get("runs", []), start=1):
-        link = f"[Open the run in Foundry]({run['report_url'].replace(')', '%29')})" if run.get("report_url") else ""
-        state = "" if run["status"] == "completed" else f"run {run['status']}"
-        lines += [f"#### Run {number}: `{run.get('evaluation') or run['run_id']}`", "",
-                  " · ".join(part for part in (link, state) if part) or "No portal link.", ""]
-        names = run["evaluators"]
-        if collapse:
-            lines += [f"<details><summary>Results per case ({len(cases)} cases)</summary>", ""]
-        lines += ["| Case | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
-        lines += [f"| {case_id} | " + " | ".join(_cell(cells[name]) for name in names) + " |"
-                  for case_id, cells in cases.items()]
-        lines += ["", "</details>", ""] if collapse else [""]
+        lines += _render_run(number, run, cases)
     if statuses:
         lines += ["✅ meets the pass rule, ❌ misses it, ⚠️ misses it as a known failure, ⏭️ the judge skipped the case, "
                   "⊘ the evaluator is excluded for this case, — the judge returned no result.", ""]
