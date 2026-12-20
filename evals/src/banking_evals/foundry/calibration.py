@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 from collections.abc import Callable
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -92,32 +91,15 @@ def render_markdown(summary: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--entries", type=Path, default=DEFAULT_ENTRIES)
-    parser.add_argument("--output", type=Path, required=True, help="Write the controlled summary (new file)")
-    parser.add_argument("--markdown-output", type=Path, help="Write the PR comment section (new file)")
-    parser.add_argument("--submit", action="store_true", help="Create remote evaluations (billable)")
-    parser.add_argument("--project-endpoint", default=os.getenv("FOUNDRY_PROJECT_ENDPOINT"))
-    parser.add_argument("--judge-model", default=os.getenv("JUDGE_MODEL_DEPLOYMENT_NAME"))
-    parser.add_argument("--agent-model", action="append", dest="agent_models",
-                        help="Agent deployment the judge must differ from; repeatable")
+    foundry_run.add_submit_arguments(parser)
     args = parser.parse_args(argv)
     entries = load_entries(args.entries)
-    if not args.submit:
-        rows = sum(len(build_rows(to_report([entry]))) for entry in entries)
-        summary = {"schema_version": "1", "case_set": "calibration", "status": "not_submitted",
-                   "foundry_submission": "not_submitted", "rows": rows}
+    if args.submit:
+        summary = evaluate(entries, **foundry_run.submit_options(args))
     else:
-        agent_models = sorted(set(args.agent_models or [
-            os.environ[name] for name in foundry_run.AGENT_MODEL_VARIABLES if os.getenv(name)]))
-        if not (args.project_endpoint and args.judge_model and agent_models):
-            raise SystemExit("--submit needs FOUNDRY_PROJECT_ENDPOINT, JUDGE_MODEL_DEPLOYMENT_NAME "
-                             "and at least one agent deployment")
-        summary = evaluate(entries, endpoint=args.project_endpoint, deployment=args.judge_model,
-                           agent_deployments=agent_models)
-    with args.output.open("x", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    if args.markdown_output:
-        with args.markdown_output.open("x", encoding="utf-8", newline="\n") as handle:
-            handle.write(render_markdown(summary))
+        summary = {"schema_version": "1", "case_set": "calibration", "status": "not_submitted",
+                   "foundry_submission": "not_submitted", "rows": len(build_rows(to_report(entries)))}
+    foundry_run.write_outputs(args, summary, render_markdown(summary))
     missed = any(item["result"] == "missed" for item in summary.get("entries", []))
     return 0 if summary["status"] in {"completed", "not_submitted"} and not missed else 1
 

@@ -123,13 +123,13 @@ def render_markdown(summary: dict[str, Any]) -> str:
         lines += [f"{len(cases)} cases: {statuses.count('passed')} ✅ passed, {statuses.count('failed')} ❌ failed, "
                   f"{statuses.count('known_failure')} ⚠️ excused, {statuses.count('skipped')} ⏭️ skipped, "
                   f"{statuses.count('excluded')} ⊘ excluded, {statuses.count('errored')} without result.", ""]
+    collapse = len(cases) > COLLAPSE_AFTER
     for number, run in enumerate(summary.get("runs", []), start=1):
         link = f"[Open the run in Foundry]({run['report_url'].replace(')', '%29')})" if run.get("report_url") else ""
         state = "" if run["status"] == "completed" else f"run {run['status']}"
         lines += [f"#### Run {number}: `{run.get('evaluation') or run['run_id']}`", "",
                   " · ".join(part for part in (link, state) if part) or "No portal link.", ""]
         names = run["evaluators"]
-        collapse = len(cases) > COLLAPSE_AFTER
         if collapse:
             lines += [f"<details><summary>Results per case ({len(cases)} cases)</summary>", ""]
         lines += ["| Case | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]

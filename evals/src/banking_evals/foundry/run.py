@@ -178,11 +178,7 @@ def submit(
     return summarize(case_set_name, case_set, rows, outcomes)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case-set", required=True)
-    parser.add_argument("--report", type=Path, required=True, help="Saved replay report JSON")
-    parser.add_argument("--rows-output", type=Path, help="Write Foundry-shaped JSONL rows (new file)")
+def add_submit_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--output", type=Path, required=True, help="Write the controlled summary (new file)")
     parser.add_argument("--markdown-output", type=Path, help="Write the PR comment section (new file)")
     parser.add_argument("--submit", action="store_true", help="Create remote evaluations (billable)")
@@ -191,9 +187,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--agent-model", action="append", dest="agent_models",
                         help="Agent deployment the judge must differ from; repeatable. Defaults to the "
                              "MODEL, TRIAGE_MODEL, ACCOUNT_MODEL and TRANSACTION_MODEL deployment variables")
-    args = parser.parse_args(argv)
+
+
+def submit_options(args: argparse.Namespace) -> dict[str, Any]:
     agent_models = sorted(set(args.agent_models or [
         os.environ[name] for name in AGENT_MODEL_VARIABLES if os.getenv(name)]))
+    if not (args.project_endpoint and args.judge_model and agent_models):
+        raise SystemExit("--submit needs FOUNDRY_PROJECT_ENDPOINT, JUDGE_MODEL_DEPLOYMENT_NAME "
+                         "and at least one agent deployment")
+    return {"endpoint": args.project_endpoint, "deployment": args.judge_model, "agent_deployments": agent_models}
+
+
+def write_outputs(args: argparse.Namespace, summary: dict[str, Any], markdown: str) -> None:
+    with args.output.open("x", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    if args.markdown_output:
+        with args.markdown_output.open("x", encoding="utf-8", newline="\n") as handle:
+            handle.write(markdown)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case-set", required=True)
+    parser.add_argument("--report", type=Path, required=True, help="Saved replay report JSON")
+    parser.add_argument("--rows-output", type=Path, help="Write Foundry-shaped JSONL rows (new file)")
+    add_submit_arguments(parser)
+    args = parser.parse_args(argv)
 
     case_set = load_judges().case_sets[args.case_set]
     if case_set.report == "azd":
@@ -206,17 +225,9 @@ def main(argv: list[str] | None = None) -> int:
         summary = {"schema_version": "1", "case_set": args.case_set, "status": "not_submitted",
                    "foundry_submission": "not_submitted", "rows": len(rows)}
     else:
-        if not (args.project_endpoint and args.judge_model and agent_models):
-            raise SystemExit("--submit needs FOUNDRY_PROJECT_ENDPOINT, JUDGE_MODEL_DEPLOYMENT_NAME "
-                             "and at least one agent deployment")
-        summary = submit(args.case_set, case_set, rows, endpoint=args.project_endpoint,
-                         deployment=args.judge_model, agent_deployments=agent_models)
+        summary = submit(args.case_set, case_set, rows, **submit_options(args))
     summary["incomplete_cases"] = incomplete
-    with args.output.open("x", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    if args.markdown_output:
-        with args.markdown_output.open("x", encoding="utf-8", newline="\n") as handle:
-            handle.write(render_markdown(summary))
+    write_outputs(args, summary, render_markdown(summary))
     return 0 if summary["status"] in {"completed", "not_submitted"} else 1
 
 
