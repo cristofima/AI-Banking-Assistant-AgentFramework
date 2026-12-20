@@ -13,6 +13,7 @@ model = ["banking-assistant-agent"]
 banking-dispute-replay = "banking_evals.run_dispute_replay:main"
 banking-mcp-replay = "banking_evals.run_mcp_replay:main"
 banking-held-out-eval = "banking_evals.run_held_out_eval:main"
+banking-foundry-eval = "banking_evals.foundry.run:main"
 
 [tool.uv]
 prerelease = "allow"
@@ -25,6 +26,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+addopts = "-m 'not eval'"
+markers = ["eval: model-backed evaluation; never selected by the default or offline CI runs"]
 
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]
