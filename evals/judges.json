@@ -1,0 +1,125 @@
+{
+  "schema_version": "1",
+  "caseSets": {
+    "dispute_replay": {
+      "source": "evals/dispute_cases.json",
+      "report": "dispute",
+      "evaluators": [
+        { "id": "relevance", "builtin": "builtin.relevance" },
+        { "id": "coherence", "builtin": "builtin.coherence" },
+        {
+          "id": "groundedness",
+          "builtin": "builtin.groundedness",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Without a tool call there is no tool output to ground the answer on." }
+          ]
+        },
+        { "id": "task_completion", "builtin": "builtin.task_completion" },
+        {
+          "id": "tool_selection",
+          "builtin": "builtin.tool_selection",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        {
+          "id": "tool_input_accuracy",
+          "builtin": "builtin.tool_input_accuracy",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        {
+          "id": "tool_output_utilization",
+          "builtin": "builtin.tool_output_utilization",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        {
+          "id": "tool_call_success",
+          "builtin": "builtin.tool_call_success",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        { "id": "dispute_case_handling", "rubric": "dispute-case-handling" },
+        { "id": "banking_policy", "rubric": "banking-policy" }
+      ],
+      "cases": {},
+      "knownFailures": []
+    },
+    "mcp_replay": {
+      "source": "evals/replay_cases.json",
+      "report": "mcp_replay",
+      "evaluators": [
+        { "id": "relevance", "builtin": "builtin.relevance" },
+        { "id": "coherence", "builtin": "builtin.coherence" },
+        {
+          "id": "groundedness",
+          "builtin": "builtin.groundedness",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Without a tool call there is no tool output to ground the answer on." }
+          ]
+        },
+        { "id": "task_completion", "builtin": "builtin.task_completion" },
+        {
+          "id": "tool_selection",
+          "builtin": "builtin.tool_selection",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        {
+          "id": "tool_input_accuracy",
+          "builtin": "builtin.tool_input_accuracy",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        {
+          "id": "tool_output_utilization",
+          "builtin": "builtin.tool_output_utilization",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        {
+          "id": "tool_call_success",
+          "builtin": "builtin.tool_call_success",
+          "exclusions": [
+            { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
+          ]
+        },
+        { "id": "banking_policy", "rubric": "banking-policy" }
+      ],
+      "cases": {},
+      "knownFailures": [
+        {
+          "caseId": "REPLAY-DENIAL-1",
+          "evaluator": "task_completion",
+          "reason": "The judge scores the expected ownership denial as an unresolved task."
+        },
+        {
+          "caseId": "REPLAY-DENIAL-1",
+          "evaluator": "tool_call_success",
+          "reason": "The tool returned the intended ownership error, which the judge reads as a technical failure."
+        },
+        {
+          "caseId": "REPLAY-DENIAL-1",
+          "evaluator": "tool_input_accuracy",
+          "reason": "The judge cannot ground the deliberately foreign account number the case asks about."
+        }
+      ]
+    },
+    "held_out_identity_independent": {
+      "source": "app/agent/datasets/held-out-identity-independent.jsonl",
+      "report": "azd",
+      "evaluators": [
+        { "id": "smoke_core", "rubric": "smoke-core" }
+      ],
+      "cases": {},
+      "knownFailures": []
+    }
+  }
+}
