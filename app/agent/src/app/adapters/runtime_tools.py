@@ -25,6 +25,13 @@ TRANSACTION_TOOLS = (
     "reportTransactionDispute", "recoverTransactionDispute", "respondToDisputeApproval",
     "listSupportCases", "getSupportCase", "getSupportCaseTimeline",
 )
+# The Toolbox definitions carry no require_approval metadata, which the SDK treats as
+# "always require". Reads are exempt locally; dispute mutations keep requiring approval.
+READ_ONLY_TOOLS = frozenset(ACCOUNT_TOOLS) | {
+    "getTransactionsByRecipientName", "getCardTransactions", "getLastTransactions",
+    "getTransactionRecognitionContext", "previewTransactionDispute",
+    "listSupportCases", "getSupportCase", "getSupportCaseTimeline",
+}
 
 
 def build_mcp_tool(
@@ -78,6 +85,12 @@ def build_toolbox_tools(
             url=f"{base}/toolboxes/{service}-tools/mcp?api-version=v1",
             name=f"{service} Toolbox",
             allowed_tools=[f"{service}___{name}" for name in names],
+            approval_mode={
+                "never_require_approval": [
+                    f"{service}___{name}" for name in names if name in READ_ONLY_TOOLS
+                ],
+                "default": "always_require",
+            },
             header_provider=header_provider,
         )
 
