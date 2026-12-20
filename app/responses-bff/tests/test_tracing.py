@@ -75,8 +75,7 @@ async def test_bff_emits_server_and_both_upstream_client_telemetry(
     exporter = InMemorySpanExporter()
     traces = TracerProvider()
     traces.add_span_processor(SimpleSpanProcessor(exporter))
-    monkeypatch.setattr("bff.config.tracing.create_tracer_provider", lambda *args: traces)
-    monkeypatch.setattr("bff.config.tracing.create_meter_provider", lambda *args: meters)
+    monkeypatch.setattr("bff.main.create_tracer_provider", lambda *args: traces)
     monkeypatch.setattr("bff.main.create_meter_provider", lambda *args: meters)
     contexts: list[str] = []
 

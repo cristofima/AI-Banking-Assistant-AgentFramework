@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 import httpx
-from banking_shared.tracing import create_meter_provider
+from banking_shared.tracing import create_meter_provider, create_tracer_provider
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
@@ -18,7 +18,6 @@ from bff.identity.responses import AsyncCredential
 from bff.identity.oauth_client import OAuthClient, OAuthClientConfig, logger as oauth_logger
 from bff.routers.responses import router as responses_router
 from bff.config.settings import Settings
-from bff.config.tracing import configure_tracing
 from bff.routers.admin import customer_router, router as admin_router
 
 
@@ -36,6 +35,15 @@ def create_app(
 ) -> FastAPI:
     """Create the BFF with application-lifetime upstream resources."""
     app_settings = settings or Settings()
+    # The browser sends no traceparent, so the BFF originates the trace; the httpx
+    # instrumentation below propagates it to Identity and the agent.
+    service_name = "banking-assistant-responses-bff"
+    tracer_provider = create_tracer_provider(
+        service_name, app_settings.applicationinsights_connection_string
+    )
+    meter_provider = create_meter_provider(
+        service_name, app_settings.applicationinsights_connection_string
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -61,11 +69,16 @@ def create_app(
             if app.state.azure_credential is not None:
                 await app.state.azure_credential.close()
 
-    app = FastAPI(title=app_settings.app_name, lifespan=lifespan)
-    tracer_provider = configure_tracing(app, app_settings.applicationinsights_connection_string)
-    meter_provider = create_meter_provider(
-        "banking-assistant-responses-bff", app_settings.applicationinsights_connection_string
+    app = FastAPI(
+        title=app_settings.app_name,
+        lifespan=lifespan,
+        telemetry={
+            "tracer_provider": tracer_provider,
+            "meter_provider": meter_provider,
+            "operation_spans": False,
+        },
     )
+
     @app.middleware("http")
     async def consent_no_store(
         request: Request, call_next: Callable[[Request], object],
