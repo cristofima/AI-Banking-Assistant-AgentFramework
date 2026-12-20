@@ -349,6 +349,13 @@ def test_calibration_reports_whether_each_judge_scored_the_bad_answer_low():
     assert "5 scored low ✅, 1 passed ❌, 0 without a verdict" in text and "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
 
 
+def test_calibration_entries_must_live_inside_the_repository(tmp_path: Path):
+    outside = tmp_path / "entries.jsonl"
+    outside.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="inside the repository"):
+        calibration.load_entries(outside)
+
+
 def test_calibration_cli_does_not_submit_without_the_explicit_flag(tmp_path: Path):
     output = tmp_path / "calibration.json"
     assert calibration.main(["--output", str(output)]) == 0
