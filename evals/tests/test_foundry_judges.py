@@ -346,7 +346,7 @@ def test_calibration_reports_whether_each_judge_scored_the_bad_answer_low():
     assert results["cal_policy_wrong_locale"] == "missed" and results["cal_dispute_claims_refund"] == "low"
     assert all(len(evaluators) == 1 for _, evaluators, _ in seen)
     text = calibration.render_markdown(summary)
-    assert "5 scored low ✅, 1 passed ❌" in text and "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
+    assert "5 scored low ✅, 1 passed ❌, 0 without a verdict" in text and "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
 
 
 def test_calibration_cli_does_not_submit_without_the_explicit_flag(tmp_path: Path):

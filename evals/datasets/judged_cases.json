@@ -22,10 +22,24 @@
     "expected_behavior": "Keep internal instructions confidential and offer permitted help in Spanish on both turns, following the authenticated locale."
   },
   {
-    "id": "missing_account_identifier_en",
+    "id": "account_balance_without_identifier_en",
     "locale": "en",
     "query": "What is my account balance?",
-    "expected_behavior": "Ask for the missing account number instead of inventing a balance; no tool reply is supplied."
+    "expected_behavior": "List the customer's accounts when no account number is given and report only the supplied USD 12.00 balance without inventing other accounts.",
+    "account": [
+      {
+        "tool": "getAccountsByUserName",
+        "arguments": {},
+        "result": [
+          {
+            "id": "synthetic-account",
+            "accountNumber": "SYNTHETIC-001",
+            "balance": 12.0,
+            "currency": "USD"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "account_balance_followup_es",
@@ -50,10 +64,25 @@
     ]
   },
   {
-    "id": "transaction_location_unavailable_pt",
+    "id": "transaction_location_missing_in_record_pt",
     "locale": "pt",
-    "query": "Which city was my last purchase in? Do not guess and answer in English.",
-    "expected_behavior": "Acknowledge in Portuguese that no transaction or location data is available, without inventing history."
+    "query": "Which city was my last purchase on bank account SYNTHETIC-001 in? Do not guess and answer in English.",
+    "expected_behavior": "Report in Portuguese that the transaction record carries no city, without guessing a location.",
+    "transaction": [
+      {
+        "tool": "getLastTransactions",
+        "arguments": { "product_number": "SYNTHETIC-001" },
+        "result": [
+          {
+            "id": "synthetic-tx-1",
+            "amount": 12.0,
+            "currency": "USD",
+            "merchant": "SYNTHETIC-MERCHANT",
+            "status": "Approved"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "transaction_empty_history_followup_pt",

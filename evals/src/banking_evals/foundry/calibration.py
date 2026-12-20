@@ -21,7 +21,7 @@ from banking_evals.foundry.export import build_rows
 from banking_evals.resources import repository_root
 
 DEFAULT_ENTRIES = repository_root() / "evals" / "calibration" / "low-scoring-answers.jsonl"
-SYMBOLS = {"low": "✅", "missed": "❌", "no_result": "—"}
+SYMBOLS = {"low": "✅", "missed": "❌", "skipped": "⏭️", "no_result": "—"}
 
 
 def load_entries(path: Path = DEFAULT_ENTRIES) -> list[dict[str, Any]]:
@@ -46,7 +46,9 @@ def to_report(entries: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _verdict(summary: dict[str, Any], entry: dict[str, Any]) -> str:
     status = summary.get("cases", {}).get(entry["id"], {}).get(entry["evaluator"], {}).get("status")
-    return "low" if status == "failed" else "missed" if status == "passed" else "no_result"
+    if status == "failed":
+        return "low"
+    return {"passed": "missed", "skipped": "skipped"}.get(status, "no_result")
 
 
 def evaluate(
@@ -78,7 +80,9 @@ def render_markdown(summary: dict[str, Any]) -> str:
     if not entries:
         return "\n".join(lines)
     missed = sum(item["result"] == "missed" for item in entries)
-    lines += [f"{len(entries)} known-bad answers: {len(entries) - missed} scored low ✅, {missed} passed ❌ "
+    low = sum(item["result"] == "low" for item in entries)
+    unjudged = len(entries) - low - missed
+    lines += [f"{len(entries)} known-bad answers: {low} scored low ✅, {missed} passed ❌, {unjudged} without a verdict "
               "(a judge that passes a known-bad answer cannot become blocking).", ""]
     lines += ["| Entry | Evaluator | Result |", "| --- | --- | --- |"]
     lines += [f"| {item['id']} | {item['evaluator']} | {SYMBOLS[item['result']]} |" for item in entries]
