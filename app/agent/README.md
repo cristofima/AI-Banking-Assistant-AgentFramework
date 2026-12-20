@@ -78,7 +78,14 @@ configured grants, hosted identity transport or end-to-end runtime acceptance.
 
 The `account-tools` and `transaction-tools` services in [azure.yaml](azure.yaml)
 reference `account-mcp`
-and `transaction-mcp` project connections with the existing customer-tool allowlists.
+and `transaction-mcp` project connections. Each exposes all tools of its MCP server and
+sets `require_approval` in the Toolbox definition: Account never requires approval, and
+Transaction exempts only its read tools, so the dispute mutations
+(`reportTransactionDispute`, `recoverTransactionDispute`, `respondToDisputeApproval`) keep
+requiring approval. The agent code sets no `approval_mode`; the SDK reads this metadata
+and requires approval when it is missing. The SDK matches the exempt names after removing the
+`<server_label>___` prefix, so the Toolbox must return `server_label` in
+`_meta.tool_configuration`.
 Both connections must be configured as OAuth2 with `mcp.access`; references alone do
 not change existing no-auth connections. Verify exact callbacks, PKCE
 compatibility and separate banking-user grants before activation. Azure authentication

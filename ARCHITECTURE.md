@@ -189,8 +189,10 @@ Two independent `azd` project roots: the root manifest provisions the App Servic
 stack via Terraform; `app/agent/azure.yaml` provisions the hosted Foundry agent
 separately. Commands against the agent stack need `--cwd app/agent`.
 `account-tools` and `transaction-tools` are separate Toolbox services, each referencing
-one of the `account-mcp` and `transaction-mcp` OAuth2 project connections with an
-explicit tool allowlist. One Toolbox per connection scopes OAuth consent to the
+one of the `account-mcp` and `transaction-mcp` OAuth2 project connections, exposing every
+tool of its MCP server and declaring `require_approval` (Account never; Transaction exempts
+only its read tools, so dispute mutations keep requiring approval). One Toolbox per
+connection scopes OAuth consent to the
 service a request actually uses. Root
 Terraform does not create these connections or register their Identity clients.
 Toolbox deployment creates a version; explicit publication selects the default.
