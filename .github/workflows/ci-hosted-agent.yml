@@ -3,35 +3,22 @@ name: Hosted Agent CI
 on:
   push:
     branches: ["main", "develop", "feature/*", "refactor/*", "fix/*"]
-    paths:
+    paths: &relevant_paths
       - "app/agent/**"
-      - "!app/agent/**/*.md"
       - "evals/**"
-      - "!evals/**/*.md"
-      - "evals/replay_cases.json"
-      - "evals/dispute_cases.json"
       - "app/business-api/account/src/banking_account/mcp_tools.py"
       - "app/business-api/transaction/src/banking_transaction/mcp_tools.py"
       - "app/business-api/transaction/src/banking_transaction/models/**"
       - ".github/workflows/ci-hosted-agent.yml"
+      - ".github/path-filters/eval.yml"
       - ".github/actions/ci-python/**"
       - ".github/actions/appservice-preflight/**"
+      - "!**/*.md"
+      - "!evals/results/**"
   pull_request:
     branches: ["main", "develop"]
     types: [opened, reopened, synchronize, ready_for_review]
-    paths:
-      - "app/agent/**"
-      - "!app/agent/**/*.md"
-      - "evals/**"
-      - "!evals/**/*.md"
-      - "evals/replay_cases.json"
-      - "evals/dispute_cases.json"
-      - "app/business-api/account/src/banking_account/mcp_tools.py"
-      - "app/business-api/transaction/src/banking_transaction/mcp_tools.py"
-      - "app/business-api/transaction/src/banking_transaction/models/**"
-      - ".github/workflows/ci-hosted-agent.yml"
-      - ".github/actions/ci-python/**"
-      - ".github/actions/appservice-preflight/**"
+    paths: *relevant_paths
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -47,34 +34,22 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      agent: ${{ steps.filter.outputs.agent }}
-      evals: ${{ steps.filter.outputs.evals }}
-      contracts: ${{ steps.filter.outputs.contracts }}
-      ci: ${{ steps.filter.outputs.ci }}
+      build_and_test: ${{ steps.filter.outputs.build_and_test }}
+      dispute_offline: ${{ steps.filter.outputs.dispute_offline }}
+      semantic_offline: ${{ steps.filter.outputs.semantic_offline }}
+      replay_smoke: ${{ steps.filter.outputs.replay_smoke }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Filter changed paths
         id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4.0.3
         with:
-          filters: |
-            agent:
-              - 'app/agent/**'
-            evals:
-              - 'evals/**'
-            contracts:
-              - 'app/business-api/account/src/banking_account/mcp_tools.py'
-              - 'app/business-api/transaction/src/banking_transaction/mcp_tools.py'
-              - 'app/business-api/transaction/src/banking_transaction/models/**'
-            ci:
-              - '.github/workflows/ci-hosted-agent.yml'
-              - '.github/actions/ci-python/**'
-              - '.github/actions/appservice-preflight/**'
+          filters: .github/path-filters/eval.yml
 
   build-and-test:
     name: Build & Test (Hosted Agent)
     needs: changes
-    if: ${{ needs.changes.outputs.agent == 'true' || needs.changes.outputs.evals == 'true' || needs.changes.outputs.contracts == 'true' || needs.changes.outputs.ci == 'true' }}
+    if: ${{ needs.changes.outputs.build_and_test == 'true' }}
     runs-on: ubuntu-latest
     env:
       OTEL_SDK_DISABLED: "true"
@@ -125,7 +100,7 @@ jobs:
   dispute-offline:
     name: Dispute Replay (offline structured checks)
     needs: changes
-    if: ${{ needs.changes.outputs.agent == 'true' || needs.changes.outputs.evals == 'true' || needs.changes.outputs.contracts == 'true' || needs.changes.outputs.ci == 'true' }}
+    if: ${{ needs.changes.outputs.dispute_offline == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -174,7 +149,7 @@ jobs:
   semantic-technical-offline:
     name: Semantic Technical Offline
     needs: changes
-    if: ${{ needs.changes.outputs.evals == 'true' || needs.changes.outputs.ci == 'true' }}
+    if: ${{ needs.changes.outputs.semantic_offline == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -211,14 +186,13 @@ jobs:
   replay-smoke:
     name: MCP Replay Smoke
     needs: [changes, build-and-test]
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (needs.changes.outputs.agent == 'true' || needs.changes.outputs.evals == 'true' || needs.changes.outputs.contracts == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && (needs.build-and-test.result == 'success' || needs.build-and-test.result == 'skipped') && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.replay_smoke == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: Development
     permissions:
       contents: read
       id-token: write
-      pull-requests: write
     env:
       OTEL_SDK_DISABLED: "true"
       FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
@@ -283,17 +257,132 @@ jobs:
           path: evals/results/
           retention-days: 14
           if-no-files-found: error
-      - name: Update PR smoke report
+  foundry-evaluators:
+    name: Foundry Evaluators (report-only)
+    needs: replay-smoke
+    if: ${{ !cancelled() && needs.replay-smoke.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    environment: Development
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      OTEL_SDK_DISABLED: "true"
+      FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+      MODEL_DEPLOYMENT_NAME: ${{ vars.MODEL_DEPLOYMENT_NAME }}
+      TRIAGE_MODEL_DEPLOYMENT_NAME: ${{ vars.TRIAGE_MODEL_DEPLOYMENT_NAME }}
+      ACCOUNT_MODEL_DEPLOYMENT_NAME: ${{ vars.ACCOUNT_MODEL_DEPLOYMENT_NAME }}
+      TRANSACTION_MODEL_DEPLOYMENT_NAME: ${{ vars.TRANSACTION_MODEL_DEPLOYMENT_NAME }}
+      JUDGE_MODEL_DEPLOYMENT_NAME: ${{ vars.JUDGE_MODEL_DEPLOYMENT_NAME }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install evaluation dependencies
+        run: uv sync --project evals --extra offline --extra model --frozen
+      - name: Download synthetic replay evidence
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: mcp-replay-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evals/results/
+      - name: Azure model login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Score replay transcripts with Foundry evaluators
+        run: |
+          uv run --project evals --frozen --no-sync python -m banking_evals.foundry.run \
+            --case-set mcp_replay --report evals/results/mcp-replay.json \
+            --output evals/results/foundry-mcp-replay.json \
+            --markdown-output evals/results/foundry-mcp-replay.md --submit
+      - name: Publish evaluator summary
         if: always()
+        shell: bash
+        run: |
+          if [ -f evals/results/foundry-mcp-replay.md ]; then
+            { echo "## Foundry evaluators"; echo; cat evals/results/foundry-mcp-replay.md; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Foundry evaluator status was not produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload evaluator status
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: foundry-evaluators-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evals/results/foundry-mcp-replay.json
+            evals/results/foundry-mcp-replay.md
+          retention-days: 14
+          if-no-files-found: ignore
+
+  evaluation-gate:
+    name: Evaluation gate
+    needs: [changes, build-and-test, dispute-offline, semantic-technical-offline, replay-smoke]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every selected job to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*)
+              echo "::error::A selected evaluation job did not succeed."
+              exit 1
+              ;;
+          esac
+
+  evaluation-report:
+    name: Evaluation report
+    needs: [evaluation-gate, replay-smoke, foundry-evaluators]
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.replay-smoke.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Download replay summary
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: mcp-replay-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: report/
+      - name: Download evaluator status
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: foundry-evaluators-${{ github.run_id }}-${{ github.run_attempt }}
+          path: report/
+      - name: Update PR evaluation report
         uses: actions/github-script@v7
+        env:
+          NEEDS: ${{ toJSON(needs) }}
         with:
           script: |
             const fs = require('fs');
-            const marker = '<!-- banking-mcp-replay-smoke -->';
-            const path = 'evals/results/replay-summary.md';
-            const summary = fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '## MCP Replay Smoke\n\nFAILED: no report; execution is not verified.';
+            const marker = '<!-- banking-evaluation-report -->';
+            const needs = JSON.parse(process.env.NEEDS);
+            const read = (path) => fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : null;
+            const replay = read('report/replay-summary.md') ?? '## MCP Replay Smoke\n\nFAILED: no report; execution is not verified.';
+            let judges = 'Not run.';
+            const section = read('report/foundry-mcp-replay.md');
+            if (section) {
+              judges = section;
+            } else if (needs['foundry-evaluators'].result !== 'skipped') {
+              judges = 'No evaluator status was produced.';
+            }
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `${marker}\n${summary}\n[Run and evidence artifacts](${run})\n\nCommit: ${context.payload.pull_request.head.sha}`;
+            const body = `${marker}\n**Evaluation gate:** ${needs['evaluation-gate'].result}\n\n${replay}\n\n## Foundry evaluators\n\n${judges}\n\n[Run and evidence artifacts](${run})\n\nCommit: ${context.payload.pull_request.head.sha}`;
             const comments = await github.paginate(github.rest.issues.listComments, {
               ...context.repo, issue_number: context.issue.number, per_page: 100
             });
@@ -303,7 +392,6 @@ jobs:
             } else {
               await github.rest.issues.createComment({...context.repo, issue_number: context.issue.number, body});
             }
-
   replay-fork-notice:
     name: MCP Replay Smoke unavailable (fork)
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
