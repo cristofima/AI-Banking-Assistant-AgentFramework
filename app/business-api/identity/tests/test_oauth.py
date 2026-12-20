@@ -15,7 +15,7 @@ import pytest
 from joserfc.jwk import RSAKey
 from authlib.oauth2.rfc7636 import create_s256_code_challenge
 from fastapi.testclient import TestClient
-from httpx import Response
+from httpx2 import Response
 from pydantic import SecretStr
 from sqlalchemy import Engine
 from sqlmodel import Session, select

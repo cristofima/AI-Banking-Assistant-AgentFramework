@@ -11,7 +11,6 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from pydantic import Field
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -53,15 +52,18 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         if owned_engine:
             await run_in_threadpool(database.dispose)
 
-    app = FastAPI(title="Banking Identity", lifespan=lifespan)
-    FastAPIInstrumentor.instrument_app(
-        app,
-        tracer_provider=create_tracer_provider(
-            "banking-assistant-identity", config.applicationinsights_connection_string
-        ),
-        meter_provider=create_meter_provider(
-            "banking-assistant-identity", config.applicationinsights_connection_string
-        ),
+    app = FastAPI(
+        title="Banking Identity",
+        lifespan=lifespan,
+        telemetry={
+            "tracer_provider": create_tracer_provider(
+                "banking-assistant-identity", config.applicationinsights_connection_string
+            ),
+            "meter_provider": create_meter_provider(
+                "banking-assistant-identity", config.applicationinsights_connection_string
+            ),
+            "operation_spans": False,
+        },
     )
 
     def session() -> Iterator[Session]:
