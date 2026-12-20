@@ -604,7 +604,11 @@ real-time fraud detection or discover anything new.
   and protocol evidence, never raw SDK exceptions or credentials. Use Pylance only
   when a concrete semantic/editor question or unresolved frame-inspection need warrants
   it; do not run long model evaluations through `pylanceRunCodeSnippet`.
-- Python 3.11+, `fastapi`, `uvicorn`, `agent-framework-*`, managed with `uv`.
+- Python 3.11+, `agent-framework-*` and `uv` for the Agent; `fastapi` and `uvicorn` for the
+  HTTP services (Account, Transaction, Identity, BFF). The Agent's host is Hypercorn through
+  `azure-ai-agentserver-core` and does not declare FastAPI or Uvicorn. Each service pins its
+  own exact versions; keep shared packages such as `fastapi`, `uvicorn` and `httpx2` aligned
+  across services.
   Each Python project owns its `pyproject.toml` and environment; use `uv run`/`uv sync`
   rather than root-path imports or raw `pip` inside the Agent.
 - Install application packages from `src/`: Agent `app`, BFF `bff`, Identity

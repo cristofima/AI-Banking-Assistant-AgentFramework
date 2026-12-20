@@ -223,8 +223,8 @@ Services use different ports based on the `PROFILE` environment variable:
 
 ### Distributed Tracing
 
-FastAPI instrumentation surrounds each service's REST routes and mounted `/mcp/`
-application. It extracts W3C `traceparent` and `tracestate` from agent requests, or
+FastAPI's native OpenTelemetry support surrounds each service's REST routes and mounted `/mcp/`
+application, configured through the `telemetry` argument of `FastAPI(...)`. It extracts W3C `traceparent` and `tracestate` from agent requests, or
 starts a new trace for browser REST calls without context. Service resource names
 are `banking-assistant-account` and `banking-assistant-transaction`. Export is optional;
 propagation and server spans remain available without an Application Insights connection.
@@ -235,10 +235,10 @@ Azure Monitor stores server spans as Requests and uses preaggregated HTTP metric
 for standard request charts. Logs in Traces are a separate signal: their presence
 alone does not prove request ingestion. See the [Azure exporter guidance](https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-exporter-readme?view=azure-python).
 
-Account and Transaction exclude only internal ASGI `send`/`receive` event spans,
-retaining server request spans, HTTP status/error visibility and duration metrics.
+Account and Transaction disable FastAPI's per-operation spans (`operation_spans=False`),
+retaining one server request span per request, HTTP status/error visibility and duration metrics.
 In-memory tests verify MCP context reception, HTTP duration recording, and successful
-and failed HTTP responses without ASGI event spans. The tracing tests temporarily
+and failed HTTP responses with a single span. The tracing tests temporarily
 reenable the SDK for their injected in-memory providers even when the suite disables
 telemetry. No external exporter is used by those tests. Correlation across the deployed
 Foundry gateway and production ingestion-volume changes remain unverified. The App Service startup command must also trust
