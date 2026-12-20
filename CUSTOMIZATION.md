@@ -18,6 +18,7 @@ Adding another specialist or restoring ChatKit changes the locked architecture a
 3. Preserve `FoundryChatClient`, `HandoffBuilder`, and the Responses host boundary.
 4. Keep MCP calls async and avoid opening connections during module import or workflow construction.
 5. Add focused coverage to `app/agent/tests/test_hosted_workflow.py` when behavior changes.
+6. Treat MCP tool names, descriptions and signatures as shared contracts: replay and the Foundry evaluators read them from each service's `mcp_tools.py`, so a change there also runs the Hosted Agent CI replay and evaluator jobs.
 
 Run:
 

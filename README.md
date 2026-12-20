@@ -127,12 +127,19 @@ implementation from evidence still needed; it is not a claim of production readi
 - **Local browser and financial checks:** positive customer/operator E2E flows and
   two-user financial comparisons do not close all error/retry, session-isolation,
   locale, data-parity or hosted matrices.
-- **CI protocol and structured replay checks:** Hosted Agent CI runs the build/tests,
-  a real-model MCP protocol smoke with Azure login and evidence artifacts, and
-  **offline Dispute Replay** alignment, comparator and rescoring checks. Offline
+- **CI protocol and structured replay checks:** Hosted Agent CI selects jobs by changed
+  paths and runs the build/tests, a real-model MCP protocol smoke with Azure login and
+  evidence artifacts, and **offline Dispute Replay** alignment, comparator and rescoring
+  checks; an `evaluation-gate` job aggregates the deterministic jobs. Offline
   dispute checks are not real-model dispute evaluation; they do not establish semantic
   quality, human verdicts, recorded financial effects, live authorization or hosted
   end-to-end acceptance.
+- **Foundry evaluators:** a separate, non-blocking CI job scores the saved replay
+  transcript with built-in quality and tool-use evaluators plus custom rubrics,
+  configured per case set in [judges.json](evals/judges.json). They are a report-only
+  quality layer, uncalibrated, and not evidence of authorization, consent, locale or
+  financial effects. See the
+  [evaluation guide](evals/README.md#foundry-evaluators-report-only).
 - **Semantic evaluation:** eight synthetic en/es/pt
   cases separate confidentiality, helpfulness, injection resistance, groundedness,
   relevance and locale. Credential-free deterministic checks and opt-in model
