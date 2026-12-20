@@ -390,10 +390,12 @@ not judged; each exported case also carries the authenticated profile locale as 
 system message so the locale rubric dimension can be judged. Hosted Agent CI runs the
 runner for same-repository PRs after a successful replay smoke, as a non-blocking job.
 The summary holds counts, statuses and scores only. The PR comment and job summary render
-it with `--markdown-output` as the reference agents do: one case by evaluator matrix per
-case set (✅ passed, ❌ failed, ⚠️ failed as a known failure, — no result, ⊘ not applied
-to that case, each with its score), the verdicts excused by a known failure with their
-configured reason, and a link to each Foundry run for the judges' reasons.
+it with `--markdown-output` as the reference agents do: one table per Foundry run listing
+every case of the dataset against the evaluators of that run (✅ passed, ❌ failed, ⚠️
+failed as a known failure, ⏭️ skipped by the judge, ⊘ excluded for that case, — no
+result, each with its score), the verdicts excused by a known failure with their
+configured reason, and a link from each run section to the judges' reasons in the
+Foundry portal. The comment is updated in place on every run of the same PR.
 
 Remote names follow one convention. An evaluation is reused per UTC day and
 configuration: `home-banking-agent__<case set>__<UTC day>__<judge>__cfg-<hash>`, where
