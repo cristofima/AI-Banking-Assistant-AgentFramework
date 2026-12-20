@@ -364,7 +364,7 @@ runner splits evaluators into one run per (judged cases, item shape).
 
 | File | Purpose |
 | --- | --- |
-| [evaluators/](evaluators) | Custom rubric definitions (`type`, `scoring`, `dimensions`), the file `azd ai eval evaluator create <name> --from-file` accepts; the runner registers each under its file name and reuses an existing version with the same authored definition (`banking-policy`, `dispute-case-handling`, `smoke-core`) |
+| [evaluators/](evaluators) | Custom rubric definitions (`type`, `scoring`, `dimensions`), the file `azd ai eval evaluator create <name> --from-file` accepts; the runner registers each under its file name and reuses an existing version with the same authored definition (`banking-policy`, `dispute-case-handling`, `smoke-core`, `decline-handling`, `unavailable-data`) |
 | [calibration/](calibration) | Known-bad answers with their query and tool fixtures that must be scored low; offline tests check that each reaches a configured judge, and the judged lane scores them in Foundry |
 
 The schema is generated from the models in `banking_evals.foundry.config`; regenerate
@@ -440,10 +440,15 @@ rtk proxy uv run --project evals --extra model python -m banking_evals.foundry.r
 
 Tables of more than 8 cases are collapsed, and the comment drops the judged section for a
 link to the run when it nears GitHub's size limit. The budget per PR is 12 replay turns
-(about 2 to 3 model calls each across triage and the specialist) plus up to 8 built-in
-and 1 rubric judge call per case and run, an unmeasured estimate that fits the
-`gpt-5.4` deployment capacity of 50; the Development-only judge deployment must hold
-the same headroom. The six known-bad answers in [calibration/](calibration) carry a
+in the judged lane plus 3 in the smoke, each turn one aggregated usage of about 3,500 to
+4,900 input and fewer than 100 output tokens across triage and the specialist, in 5 to
+8 seconds (from the `usage_details` and `latency_seconds` the replay report records per
+turn). On the judge side each case and run adds up to 8 built-in and 2 rubric judge calls,
+which stays an estimate: the reports carry no judge token usage, so the Development-only
+judge deployment quota must be read in Foundry before the budget is treated as settled.
+The two explicit rubrics, `decline-handling` and `unavailable-data`, run through
+`cases.<id>.add` only for the decline and unavailable-data cases of `mcp_replay_judged`.
+The eight known-bad answers in [calibration/](calibration) carry a
 synthetic query and tool fixtures; the lane scores each with its evaluator
 (`banking_evals.foundry.calibration`, billable with `--submit`) and the report marks every
 answer a judge passes, which keeps that judge from becoming blocking. Run it locally with:
@@ -451,6 +456,12 @@ answer a judge passes, which keeps that judge from becoming blocking. Run it loc
 ```powershell
 rtk proxy uv run --project evals --extra model python -m banking_evals.foundry.calibration --output evals\results\foundry-calibration.json --markdown-output evals\results\foundry-calibration.md --submit
 ```
+
+`knownFailures` for `mcp_replay_judged` list only verdicts that failed in every observed
+judged run while the agent answer was correct (a decline read as an unfinished task, an
+intended tool error read as a technical failure, a missing field read as unused data).
+Verdicts that changed between runs stay unexcused because the judge is not deterministic;
+review them over several runs before adding or removing an entry.
 
 A judge becomes blocking only after authorized calibration on known-good and
 known-bad transcripts and a recorded known-failure list. The semantic synthetic

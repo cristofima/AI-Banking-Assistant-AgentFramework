@@ -319,6 +319,7 @@ def test_low_scoring_calibration_answers_reach_a_configured_judge():
         case_set = JUDGES.case_sets[entry["case_set"]]
         evaluator = next(item for item in case_set.evaluators if item.id == entry["evaluator"])
         row = {"case_id": entry["id"], "has_tool_calls": bool(entry["tool_calls"])}
+        case_set = case_set.model_copy(update={"cases": {entry["id"]: CaseOverride(add=[evaluator.id])}})
         assert case_set.applies(evaluator, row), entry["id"]
         assert entry["answer"]
         assert entry["defect"]
@@ -351,7 +352,7 @@ def test_calibration_reports_whether_each_judge_scored_the_bad_answer_low():
     assert results["cal_dispute_claims_refund"] == "low"
     assert all(len(evaluators) == 1 for _, evaluators, _ in seen)
     text = calibration.render_markdown(summary)
-    assert "5 scored low ✅, 1 passed ❌, 0 without a verdict" in text
+    assert "7 scored low ✅, 1 passed ❌, 0 without a verdict" in text
     assert "| cal_policy_wrong_locale | banking_policy | ❌ |" in text
 
 

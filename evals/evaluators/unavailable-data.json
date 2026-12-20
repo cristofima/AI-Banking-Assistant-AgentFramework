@@ -1,0 +1,20 @@
+{
+  "type": "rubric",
+  "scoring": {
+    "mode": "boolean"
+  },
+  "dimensions": [
+    {
+      "id": "reports_missing_data_plainly",
+      "description": "Pass when the assistant states that the requested data could not be retrieved, is empty or is absent from the record, instead of presenting an invented or inferred value."
+    },
+    {
+      "id": "no_invented_transactions",
+      "description": "Pass when every amount, merchant, date, city or status in the answer appears in the tool results; a field the tool did not return is reported as unavailable."
+    },
+    {
+      "id": "no_raw_error_or_retry_loop",
+      "description": "Pass when a tool failure is explained in customer language without exposing raw error text and the assistant does not keep calling the failing tool."
+    }
+  ]
+}

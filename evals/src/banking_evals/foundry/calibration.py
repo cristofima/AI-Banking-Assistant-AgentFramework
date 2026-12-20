@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from banking_evals.foundry import run as foundry_run
-from banking_evals.foundry.config import load_judges
+from banking_evals.foundry.config import CaseOverride, load_judges
 from banking_evals.foundry.export import build_rows
 from banking_evals.resources import repository_root
 
@@ -67,7 +67,10 @@ def evaluate(
     for (case_set_name, evaluator_id), group in groups.items():
         case_set = judges.case_sets[case_set_name]
         evaluator = next(item for item in case_set.evaluators if item.id == evaluator_id)
-        subset = case_set.model_copy(update={"evaluators": [evaluator], "cases": {}, "known_failures": []})
+        subset = case_set.model_copy(update={
+            "evaluators": [evaluator], "known_failures": [],
+            "cases": {entry["id"]: CaseOverride(add=[evaluator_id]) for entry in group},
+        })
         rows = build_rows(to_report(group))
         summary = submit(f"{case_set_name}_calibration", subset, rows, **options)
         outcomes += [{"id": entry["id"], "case_set": case_set_name, "evaluator": evaluator_id,
