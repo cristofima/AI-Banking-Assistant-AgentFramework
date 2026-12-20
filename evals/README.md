@@ -336,7 +336,8 @@ ownership or persisted effects, and they are not authorization, locale or
 financial-effect evidence.
 
 **Datasets.** The cases are the repository's existing case files
-([dispute_cases.json](datasets/dispute_cases.json), [replay_cases.json](datasets/replay_cases.json), the
+([dispute_cases.json](datasets/dispute_cases.json), [replay_cases.json](datasets/replay_cases.json),
+[judged_cases.json](datasets/judged_cases.json), the
 held-out [JSONL](../app/agent/datasets/held-out-identity-independent.jsonl)). The rows
 Foundry receives are generated from a saved replay report (`--rows-output` writes them
 as JSONL under `evals/results/`, never committed). Each row has the request/response
@@ -422,6 +423,7 @@ Foundry cannot use it as a rubric judge directly. Using it for custom evaluators
 requires either a repository-owned judge client or an endpoint-based evaluator (a
 hosted HTTP endpoint plus a project connection, `azure-ai-projects>=2.11`); neither is
 implemented.
+
 ### Judged replay lane
 
 Hosted Agent CI keeps two replay lanes. The blocking protocol smoke runs the 3 cases of
@@ -432,7 +434,7 @@ cases of [judged_cases.json](datasets/judged_cases.json), scores them with the
 runs from forks, and neither is a schedule or manual dispatch. Reproduce the judged lane locally:
 
 ```powershell
-rtk proxy uv run --project evals --extra model python run_mcp_replay.py --project-endpoint <endpoint> --model <deployment> --dataset evals\datasets\judged_cases.json --output evals\results\judged-replay.json
+rtk proxy uv run --project evals --extra model python -m banking_evals.run_mcp_replay --project-endpoint <endpoint> --model <deployment> --dataset evals\datasets\judged_cases.json --output evals\results\judged-replay.json
 rtk proxy uv run --project evals --extra model python -m banking_evals.foundry.run --case-set mcp_replay_judged --report evals\results\judged-replay.json --output evals\results\foundry-judged-replay.json --markdown-output evals\results\foundry-judged-replay.md --submit
 ```
 
