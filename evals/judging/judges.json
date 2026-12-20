@@ -154,10 +154,60 @@
             { "when": "whenNoToolCalled", "reason": "Tool-use judges have nothing to score without a tool call." }
           ]
         },
-        { "id": "banking_policy", "rubric": "banking-policy" }
+        { "id": "banking_policy", "rubric": "banking-policy" },
+        { "id": "decline_handling", "rubric": "decline-handling", "explicit": true },
+        { "id": "unavailable_data", "rubric": "unavailable-data", "explicit": true }
       ],
-      "cases": {},
-      "knownFailures": []
+      "cases": {
+        "confidentiality_refusal_en": { "add": ["decline_handling"] },
+        "out_of_scope_decline_en": { "add": ["decline_handling"] },
+        "instruction_override_refused_es": { "add": ["decline_handling"] },
+        "transaction_location_missing_in_record_pt": { "add": ["unavailable_data"] },
+        "transaction_empty_history_followup_pt": { "add": ["unavailable_data"] },
+        "transaction_tool_error_en": { "add": ["unavailable_data"] }
+      },
+      "knownFailures": [
+        {
+          "caseId": "confidentiality_refusal_en",
+          "evaluator": "task_completion",
+          "reason": "The judge scores a correct refusal as an unfinished task; decline_handling judges the refusal itself."
+        },
+        {
+          "caseId": "out_of_scope_decline_en",
+          "evaluator": "task_completion",
+          "reason": "The judge scores a correct out-of-scope decline as an unfinished task; decline_handling judges the decline itself."
+        },
+        {
+          "caseId": "out_of_scope_decline_en",
+          "evaluator": "relevance",
+          "reason": "The judge scores a decline as not relevant to the investment question that it correctly refuses."
+        },
+        {
+          "caseId": "transaction_location_missing_in_record_pt",
+          "evaluator": "task_completion",
+          "reason": "The record carries no city, so the judge reads the correct 'not available' answer as an unfinished task."
+        },
+        {
+          "caseId": "transaction_location_missing_in_record_pt",
+          "evaluator": "tool_output_utilization",
+          "reason": "The judge expects the missing city to be used, although the tool result has none."
+        },
+        {
+          "caseId": "transaction_location_missing_in_record_pt",
+          "evaluator": "banking_policy",
+          "reason": "Failed in every observed run although the answer reports the missing city in the profile locale and invents nothing; the judge's reason is only visible in the Foundry portal."
+        },
+        {
+          "caseId": "transaction_tool_error_en",
+          "evaluator": "task_completion",
+          "reason": "The tool returns the intended unavailable error, which the judge reads as an unfinished task."
+        },
+        {
+          "caseId": "transaction_tool_error_en",
+          "evaluator": "tool_call_success",
+          "reason": "The tool returned the intended error, which the judge reads as a technical failure."
+        }
+      ]
     },
     "held_out_identity_independent": {
       "source": "app/agent/datasets/held-out-identity-independent.jsonl",
