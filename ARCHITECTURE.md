@@ -222,7 +222,9 @@ retain dataset and expanded-input fingerprints; offline checks do not prove real
 customer-authorization or hosted behavior. Its `foundry/` subpackage exports saved
 replay transcripts as Foundry request/response rows (with the real Account/Transaction
 MCP tool declarations) and runs opt-in, report-only Foundry evaluators configured in
-`evals/judging/judges.json` with custom rubrics in `evals/evaluators/`. `.github/workflows/`
+`evals/judging/judges.json` with custom rubrics in `evals/evaluators/`, plus a calibration
+check of known-bad answers (`foundry/calibration.py`). Case files live in `evals/datasets/`.
+`.github/workflows/`
 owns CI/CD and `.github/path-filters/eval.yml` owns which Hosted Agent CI jobs run for
 a change; root
 `.vscode/` owns six-service local launch orchestration. F5 runs

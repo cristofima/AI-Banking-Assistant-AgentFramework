@@ -803,8 +803,9 @@ correctness and security review; it does not authorize edits or weaken these rul
   comments contain controlled statuses, never model answers or raw exceptions.
 - Hosted Agent CI selects jobs through [path-filters/eval.yml](.github/path-filters/eval.yml)
   (`dorny/paths-filter`) behind a broad workflow-level `paths:` list. An `evaluation-gate` job
-  aggregates the deterministic jobs. Foundry evaluators (`evals/judging/judges.json`) run as a
-  separate non-blocking job and stay report-only until calibrated; see the
+  aggregates the deterministic jobs. Foundry evaluators (`evals/judging/judges.json`) run as
+  separate non-blocking jobs (the evaluator job and the judged replay lane) and stay
+  report-only until calibrated; see the
   [evaluator guide](evals/README.md#foundry-evaluators-report-only).
 - Passing protocol smoke, offline alignment, comparator or saved-evidence rescoring
   does not close `eval-quality`, `eval-authz`, grounding, locale correctness, customer
