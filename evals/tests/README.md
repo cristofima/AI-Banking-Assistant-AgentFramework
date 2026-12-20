@@ -45,7 +45,7 @@ test is not verified SDK coverage. Test doubles prevent model calls in either la
 ## Scope and limits
 
 - The minimal Evals environment skips tests that need optional frameworks.
-- The [technical fixture](../semantic_technical_evidence.json) is evaluated with
+- The [technical fixture](../datasets/semantic_technical_evidence.json) is evaluated with
   RuntimeWarning treated as an error and zero model calls.
 - [Hosted Agent CI](../../.github/workflows/ci-hosted-agent.yml) configures seven
   semantic test modules and the deterministic fixture on Python 3.11. Local results

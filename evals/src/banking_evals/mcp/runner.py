@@ -172,7 +172,7 @@ def main() -> int:
     parser.add_argument("--account-model", help="Account deployment; defaults to --model")
     parser.add_argument("--transaction-model", help="Transaction deployment; defaults to --model")
     parser.add_argument("--agent-name", default="home-banking-agent")
-    parser.add_argument("--dataset", type=Path, default=ROOT / "evals" / "replay_cases.json")
+    parser.add_argument("--dataset", type=Path, default=ROOT / "evals" / "datasets" / "replay_cases.json")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--case", action="append")
     parser.add_argument("--timeout-seconds", type=float, default=120)

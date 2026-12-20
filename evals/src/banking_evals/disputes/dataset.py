@@ -14,7 +14,7 @@ from typing import Any
 from banking_evals.resources import repository_root
 
 ROOT = repository_root()
-DATASET = ROOT / "evals/dispute_cases.json"
+DATASET = ROOT / "evals/datasets/dispute_cases.json"
 TRANSACTION_PACKAGE_NAME = "banking_transaction"
 TRANSACTION_MODULE_NAME = f"{TRANSACTION_PACKAGE_NAME}.models.transactions"
 TRANSACTION_PACKAGE_ROOT = ROOT / "app/business-api/transaction/src/banking_transaction"

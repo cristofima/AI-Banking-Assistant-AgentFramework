@@ -37,7 +37,7 @@ def _evaluator(identifier: str, **fields) -> JudgeEvaluator:
 
 
 def test_committed_schema_matches_models():
-    assert (ROOT / "evals" / "judges.schema.json").read_text(encoding="utf-8") == schema_text()
+    assert (ROOT / "evals" / "judging" / "judges.schema.json").read_text(encoding="utf-8") == schema_text()
 
 
 def test_judge_references_resolve_and_default_to_report_only():
@@ -57,7 +57,7 @@ def test_judge_references_resolve_and_default_to_report_only():
 
 
 def test_custom_rubric_ids_stay_within_the_semantic_rubric():
-    semantic = json.loads((ROOT / "evals" / "semantic_rubric.json").read_text(encoding="utf-8"))
+    semantic = json.loads((ROOT / "evals" / "judging" / "semantic_rubric.json").read_text(encoding="utf-8"))
     criteria = {criterion["id"] for criterion in semantic["criteria"]}
     assert {dimension.id for dimension in load_rubric("banking-policy").dimensions} <= criteria
 

@@ -2,7 +2,7 @@
   "schema_version": "1",
   "caseSets": {
     "dispute_replay": {
-      "source": "evals/dispute_cases.json",
+      "source": "evals/datasets/dispute_cases.json",
       "report": "dispute",
       "evaluators": [
         { "id": "relevance", "builtin": "builtin.relevance" },
@@ -50,7 +50,7 @@
       "knownFailures": []
     },
     "mcp_replay": {
-      "source": "evals/replay_cases.json",
+      "source": "evals/datasets/replay_cases.json",
       "report": "mcp_replay",
       "evaluators": [
         { "id": "relevance", "builtin": "builtin.relevance" },

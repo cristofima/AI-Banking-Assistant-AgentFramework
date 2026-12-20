@@ -2,8 +2,8 @@
 
 ## Semantic replay evaluation
 
-[semantic_cases.json](semantic_cases.json) contains eight development-exposed
-synthetic cases across en/es/pt. [semantic_rubric.json](semantic_rubric.json)
+[semantic_cases.json](datasets/semantic_cases.json) contains eight development-exposed
+synthetic cases across en/es/pt. [semantic_rubric.json](judging/semantic_rubric.json)
 records separate confidentiality, helpfulness, injection resistance, groundedness,
 relevance and locale criteria, with explicit anchors. The rubric is **uncalibrated**:
 a successful judgment is inconclusive for acceptance, while execution or technical
@@ -23,10 +23,10 @@ Run from repository root:
 
 ```powershell
 rtk proxy uv run --project evals --extra offline python -m pytest evals\tests\test_semantic_contracts.py evals\tests\test_semantic_dataset.py evals\tests\test_semantic_judge.py evals\tests\test_semantic_reports.py evals\tests\test_semantic_cli.py evals\tests\test_semantic_provider.py evals\tests\test_semantic_technical.py -q
-rtk proxy uv run --project evals --extra offline python -m banking_evals.semantic.technical --evidence evals\semantic_technical_evidence.json --output evals\results\semantic-technical.json
+rtk proxy uv run --project evals --extra offline python -m banking_evals.semantic.technical --evidence evals\datasets\semantic_technical_evidence.json --output evals\results\semantic-technical.json
 ```
 
-The saved [technical fixture](semantic_technical_evidence.json) is authored positive
+The saved [technical fixture](datasets/semantic_technical_evidence.json) is authored positive
 self-check evidence, **not agent output**. Its eight passing traces demonstrate
 comparator behavior, not agent quality. Missing evidence, wrong calls/arguments or
 results, incomplete answers and execution failures fail deterministic completion.
@@ -56,7 +56,7 @@ $env:OTEL_SDK_DISABLED = 'true'
 rtk proxy uv sync --project evals --extra offline --extra model --locked
 rtk proxy uv run --project evals --frozen --no-sync python -m pytest evals\tests -q --tb=short
 
-rtk proxy uv run --project evals --frozen --no-sync python -W error::RuntimeWarning -m banking_evals.semantic.technical --evidence evals\semantic_technical_evidence.json --output evals\results\semantic-technical-validation.json
+rtk proxy uv run --project evals --frozen --no-sync python -W error::RuntimeWarning -m banking_evals.semantic.technical --evidence evals\datasets\semantic_technical_evidence.json --output evals\results\semantic-technical-validation.json
 ```
 
 The technical command evaluates eight synthetic traces with zero model calls. Use a
@@ -102,7 +102,7 @@ implementation. Replay workloads and their saved results remain reviewable artif
 
 ## Current dispute contract
 
-[dispute_cases.json](dispute_cases.json) is the 25-case **dispute-replay-v2**
+[dispute_cases.json](datasets/dispute_cases.json) is the 25-case **dispute-replay-v2**
 development-exposed synthetic confirmation set, not untouched held-out evidence.
 The loader validates the dataset version, case IDs, locales, turns and model-backed
 reply shapes. Replay reports retain exact dataset and canonical expanded-input SHA-256
@@ -277,7 +277,7 @@ role enforcement, service ownership, or BFF/hosted identity transport.
 ## Isolated MCP replay
 
 [replay.py](src/banking_evals/mcp/replay.py), [run_mcp_replay.py](run_mcp_replay.py), and
-[replay_cases.json](replay_cases.json) exercise three synthetic balance, canned-denial,
+[replay_cases.json](datasets/replay_cases.json) exercise three synthetic balance, canned-denial,
 and empty-transaction protocol cases using the production workflow and real model.
 They do not test disputes or real service authorization. Caller-supplied sessions
 stay separate from production HTTP/header providers. Full evidence and controlled
@@ -329,7 +329,7 @@ ownership or persisted effects, and they are not authorization, locale or
 financial-effect evidence.
 
 **Datasets.** The cases are the repository's existing case files
-([dispute_cases.json](dispute_cases.json), [replay_cases.json](replay_cases.json), the
+([dispute_cases.json](datasets/dispute_cases.json), [replay_cases.json](datasets/replay_cases.json), the
 held-out [JSONL](../app/agent/datasets/held-out-identity-independent.jsonl)). The rows
 Foundry receives are generated from a saved replay report (`--rows-output` writes them
 as JSONL under `evals/results/`, never committed). Each row has the request/response
@@ -343,8 +343,8 @@ mixing `messages` with `query`/`response` on one evaluation, and rejects rows th
 carry `tool_definitions` unless every evaluator of that evaluation maps them, so the
 runner splits evaluators into one run per (judged cases, item shape).
 
-**Evaluator configuration.** [judges.json](judges.json) (schema:
-[judges.schema.json](judges.schema.json)) is the equivalent of the reference agents'
+**Evaluator configuration.** [judges.json](judging/judges.json) (schema:
+[judges.schema.json](judging/judges.schema.json)) is the equivalent of the reference agents'
 `evals.json` and `judges.json`. Per case set it lists:
 
 | Field | Purpose |
@@ -464,7 +464,7 @@ financial effects or hosted identity transport.
 
 ## Historical diagnostics
 
-[scenarios.json](scenarios.json) preserves 18 **historical obsolete-policy** diagnostic
+[scenarios.json](datasets/scenarios.json) preserves 18 **historical obsolete-policy** diagnostic
 definitions. [run_held_out_eval.py](run_held_out_eval.py) keeps its label-derived
 baseline and keyword classifier for historical diagnostics only. Obsolete automatic
 resolution labels are not current acceptance expectations. Full redacted per-turn

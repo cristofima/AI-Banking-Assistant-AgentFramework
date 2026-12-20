@@ -131,7 +131,7 @@ def evaluate_saved(dataset_path: Path, evidence_path: Path) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     command = argparse.ArgumentParser(description=__doc__)
     command.add_argument("--dataset", type=Path,
-                         default=repository_root() / "evals" / "semantic_cases.json")
+                         default=repository_root() / "evals" / "datasets" / "semantic_cases.json")
     command.add_argument("--evidence", type=Path, required=True)
     command.add_argument("--output", type=Path, required=True)
     args = command.parse_args(argv)

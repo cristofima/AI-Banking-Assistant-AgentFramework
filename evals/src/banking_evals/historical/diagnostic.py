@@ -30,7 +30,7 @@ from banking_evals.evidence import available_output, controlled_error, sanitize,
 
 from banking_evals.resources import repository_root
 
-SCENARIOS_PATH = repository_root() / "evals" / "scenarios.json"
+SCENARIOS_PATH = repository_root() / "evals" / "datasets" / "scenarios.json"
 
 # Deployed via cd-hosted-agent.yaml; override with --agent-endpoint if it changes.
 DEFAULT_HOSTED_AGENT_ENDPOINT = (
