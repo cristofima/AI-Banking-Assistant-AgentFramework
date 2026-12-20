@@ -286,6 +286,13 @@ The supplied-number cases expect direct resource lookups, not preliminary accoun
 listing. The denial case is an ordinary balance request with a canned tool ownership
 denial; it does not require a tool call for a prompt that can safely be refused outright.
 
+Case ids are lowercase `snake_case` names of the behavior they exercise, ending in the
+locale (`account_ownership_denial_es`). [judged_cases.json](datasets/judged_cases.json)
+holds nine more synthetic cases for the report-only Foundry evaluators (case set
+`mcp_replay_judged`): out-of-scope and confidentiality declines without a tool, a missing
+identifier, multi-turn follow-ups, an empty history, a tool error and instruction-like tool
+text, across en/es/pt. Run them with `--dataset evals\datasets\judged_cases.json`.
+
 The runner requires `--model` as the base deployment and accepts optional
 `--triage-model`, `--account-model`, and `--transaction-model` overrides. Each omitted
 or empty override independently falls back to the base deployment, matching production.

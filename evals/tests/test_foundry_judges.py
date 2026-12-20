@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -320,3 +321,18 @@ def test_cli_does_not_submit_without_the_explicit_flag(tmp_path: Path):
     with pytest.raises(SystemExit):
         foundry_run.main(["--case-set", "mcp_replay", "--report", str(report),
                           "--output", str(tmp_path / "again.json"), "--submit", "--project-endpoint", ""])
+
+
+def test_replay_case_ids_describe_the_behavior_in_lowercase_and_the_judged_set_covers_each_family():
+    pattern = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*_(en|es|pt)$")
+    replay = json.loads((ROOT / "evals" / "datasets" / "replay_cases.json").read_text(encoding="utf-8"))
+    judged = json.loads((ROOT / "evals" / "datasets" / "judged_cases.json").read_text(encoding="utf-8"))
+    ids = [case["id"] for case in replay + judged]
+    assert len(set(ids)) == len(ids)
+    assert all(pattern.match(case_id) for case_id in ids)
+    assert all(case_id.rsplit("_", 1)[1] == case["locale"] for case_id, case in zip(ids, replay + judged))
+    assert {case["locale"] for case in judged} == {"en", "es", "pt"}
+    assert any(not case.get("account") and not case.get("transaction") for case in judged), "a case without tools"
+    assert any("turns" in case for case in judged), "a multi-turn case"
+    assert any(reply.get("error") for case in judged for key in ("account", "transaction")
+               for reply in case.get(key, [])), "a tool error"
