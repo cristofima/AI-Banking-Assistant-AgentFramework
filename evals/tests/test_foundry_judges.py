@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from banking_evals.foundry import report as foundry_report
 from banking_evals.foundry import run as foundry_run
 from banking_evals.foundry.config import (
     CaseOverride, CaseSet, EvaluatorExclusion, JudgeEvaluator, KnownFailure, load_judges, load_rubric, schema_text,
@@ -178,20 +179,26 @@ def test_run_grouping_separates_item_shapes_and_applicable_cases():
     assert by_key[(frozenset({"task_completion", "banking_policy"}), True)] == ["C-1", "C-2"]
 
 
-def test_summary_reports_counts_known_failures_and_incomplete_runs_without_content():
+def test_summary_reports_a_case_matrix_known_failures_and_incomplete_runs_without_content():
     judges = JUDGES.case_sets["mcp_replay"].model_copy(deep=True)
     row = {**build_rows(_report())[0]}
     judges.known_failures = [KnownFailure(caseId="C-1", evaluator="task_completion", reason="Calibrated")]
     evaluators = [item for item in judges.evaluators if item.id in {"task_completion", "banking_policy"}]
-    outcome = {"eval_id": "e", "run_id": "r", "status": "completed", "evaluators": evaluators,
-               "case_ids": ["C-1"], "results": {"task_completion": {"C-1": False}, "banking_policy": {"C-1": True}}}
-    summary = foundry_run.summarize("mcp_replay", judges, [row], [outcome])
+    outcome = {"eval_id": "e", "eval_name": "eval-name", "run_id": "r", "status": "completed",
+               "evaluators": evaluators, "case_ids": ["C-1"], "results": {
+                   "task_completion": {"C-1": (False, 1.0)}, "banking_policy": {"C-1": (True, 0.9641)}}}
+    summary = foundry_report.summarize("mcp_replay", judges, [row], [outcome])
+    cells = summary["cases"]["C-1"]
+    assert cells["task_completion"] == {"status": "known_failure", "score": 1.0}
+    assert cells["banking_policy"] == {"status": "passed", "score": 0.96}
+    assert cells["relevance"]["status"] == "errored"
+    assert summary["known_failures"] == [{"case_id": "C-1", "evaluator": "task_completion", "reason": "Calibrated"}]
     assert summary["evaluators"]["task_completion"]["known_failures"] == 1
     assert summary["evaluators"]["banking_policy"]["passed"] == 1 and summary["evaluators"]["relevance"]["rows"] == 1
-    failed = foundry_run.summarize("mcp_replay", judges, [row], [{**outcome, "status": "failed", "results": {}}])
+    failed = foundry_report.summarize("mcp_replay", judges, [row], [{**outcome, "status": "failed", "results": {}}])
     assert failed["status"] == "incomplete" and failed["evaluators"]["banking_policy"]["errored"] == 1
-    assert foundry_run.summarize("mcp_replay", judges, [row], [])["status"] == "incomplete"
-    unscored = foundry_run.summarize("mcp_replay", judges, [row], [{**outcome, "results": {}}])
+    assert foundry_report.summarize("mcp_replay", judges, [row], [])["status"] == "incomplete"
+    unscored = foundry_report.summarize("mcp_replay", judges, [row], [{**outcome, "results": {}}])
     assert unscored["status"] == "incomplete" and unscored["evaluators"]["banking_policy"]["errored"] == 1
     assert "Answer" not in json.dumps(summary)
 
@@ -199,12 +206,14 @@ def test_summary_reports_counts_known_failures_and_incomplete_runs_without_conte
 def test_composite_results_pass_only_when_every_sub_result_passes():
     def item(case_id, *flags):
         return SimpleNamespace(datasource_item={"case_id": case_id},
-                               results=[{"name": "output_quality", "passed": flag} for flag in flags])
+                               results=[{"name": "output_quality", "passed": flag, "score": 5 - index}
+                                        for index, flag in enumerate(flags)])
 
-    results = foundry_run.collect_results([
+    results = foundry_report.collect_results([
         item("A", True, True), item("B", True, False), item("C", False, True),
         item("D", True, None), item("E", None, True), item("F", None, False)])
-    assert results["output_quality"] == {"A": True, "B": False, "C": False, "D": None, "E": None, "F": False}
+    assert results["output_quality"] == {
+        "A": (True, 4), "B": (False, 4), "C": (False, 4), "D": (None, 4), "E": (None, 4), "F": (False, 4)}
 
 
 def test_judge_must_differ_from_every_agent_deployment():
@@ -250,13 +259,26 @@ def test_run_name_records_origin_and_revision():
     assert foundry_run.run_name("mcp_replay", "judge", {}).startswith("mcp_replay-local-judge-")
 
 
-def test_markdown_section_links_each_foundry_run_without_payloads():
-    summary = {"status": "completed", "incomplete_cases": ["C-9"], "runs": [
-        {"report_url": "https://ai.azure.com/run(1)", "status": "completed"}, {"report_url": None}],
-        "evaluators": {"relevance": {"passed": 2, "failed": 0, "known_failures": 1, "errored": 0, "excluded": 0}}}
-    text = foundry_run.render_markdown(summary)
-    assert "[Run 1 in Foundry](https://ai.azure.com/run(1%29)" in text
-    assert "| relevance | 2 | 0 | 1 | 0 | 0 |" in text and "C-9" in text and "Run 2" not in text
+def test_markdown_report_is_a_case_by_evaluator_matrix_with_links_and_no_payloads():
+    judges = CaseSet(source="s", report="mcp_replay", evaluators=[_evaluator("relevance"), _evaluator("coherence")],
+                     known_failures=[KnownFailure(caseId="C-1", evaluator="coherence", reason="Expected denial")])
+    rows = [build_rows(_report())[0], build_rows(_report(case_id="C-2", tools=False))[0]]
+    outcome = {"eval_id": "e", "eval_name": "home-banking-agent__mcp_replay__day", "run_id": "r",
+               "status": "completed", "report_url": "https://ai.azure.com/run(1)", "evaluators": judges.evaluators,
+               "case_ids": ["C-1", "C-2"], "results": {
+                   "relevance": {"C-1": (True, 5), "C-2": (False, 2)},
+                   "coherence": {"C-1": (False, 1), "C-2": (None, None)}}}
+    summary = foundry_report.summarize("mcp_replay", judges, rows, [outcome])
+    summary["incomplete_cases"] = ["C-9"]
+    text = foundry_report.render_markdown(summary)
+    assert "| Case | relevance | coherence |" in text
+    assert "| C-1 | ✅ 5 | ⚠️ 1 |" in text and "| C-2 | ❌ 2 | — |" in text
+    assert "1 ✅ passed, 1 ❌ failed, 1 ⚠️ excused, 1 without result" in text
+    assert "`C-1` / coherence: Expected denial" in text and "C-9" in text
+    assert "[relevance, coherence](https://ai.azure.com/run(1%29) in evaluation `home-banking-agent" in text
+    assert "Answer" not in text
+    assert "not_submitted" not in foundry_report.render_markdown(
+        {"case_set": "mcp_replay", "status": "not_submitted"}).split("**")[0]
 
 
 def test_low_scoring_calibration_answers_reach_a_configured_judge():

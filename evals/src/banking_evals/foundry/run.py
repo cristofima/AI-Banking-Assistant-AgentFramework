@@ -20,6 +20,7 @@ from banking_evals.foundry.config import (
 )
 from banking_evals.foundry.export import build_rows, split_complete, write_jsonl
 from banking_evals.foundry.mapping import data_mapping, item_for, item_schema, uses_tool_definitions
+from banking_evals.foundry.report import collect_results, render_markdown, summarize
 
 AGENT_NAME = "home-banking-agent"
 TERMINAL = {"completed", "failed", "canceled"}
@@ -128,83 +129,6 @@ def _wait(openai_client: Any, eval_id: str, run_id: str, timeout_seconds: float,
         time.sleep(poll_seconds)
 
 
-def summarize(
-    case_set_name: str, case_set: CaseSet, rows: list[dict[str, Any]],
-    outcomes: list[dict[str, Any]],
-) -> dict[str, Any]:
-    """Controlled statuses and counts only; never answers, reasons or tool payloads."""
-    known = {(item.case_id, item.evaluator) for item in case_set.known_failures}
-    evaluators: dict[str, dict[str, Any]] = {}
-    for evaluator in case_set.evaluators:
-        applicable = {row["case_id"] for row in rows if case_set.applies(evaluator, row)}
-        evaluators[evaluator.id] = {
-            "blocking": evaluator.blocking, "rows": len(applicable),
-            "excluded": len(rows) - len(applicable),
-            "passed": 0, "failed": 0, "known_failures": 0, "errored": 0,
-        }
-    runs = []
-    for outcome in outcomes:
-        runs.append({"eval_id": outcome["eval_id"], "run_id": outcome["run_id"], "status": outcome["status"],
-                     "report_url": outcome.get("report_url")})
-        for evaluator in outcome["evaluators"]:
-            counts = evaluators[evaluator.id]
-            if outcome["status"] != "completed":
-                counts["errored"] += len(outcome["case_ids"])
-                continue
-            seen = outcome["results"].get(evaluator.id, {})
-            for case_id in outcome["case_ids"]:
-                passed = seen.get(case_id)
-                if passed is None:
-                    counts["errored"] += 1
-                elif passed:
-                    counts["passed"] += 1
-                elif (case_id, evaluator.id) in known:
-                    counts["known_failures"] += 1
-                else:
-                    counts["failed"] += 1
-    complete = bool(runs) and all(run["status"] == "completed" for run in runs)
-    status = "completed" if complete and not any(c["errored"] for c in evaluators.values()) else "incomplete"
-    return {
-        "schema_version": "1", "case_set": case_set_name, "status": status,
-        "foundry_submission": "submitted", "runs": runs, "evaluators": evaluators,
-    }
-
-
-def render_markdown(summary: dict[str, Any]) -> str:
-    """The PR comment and job summary section; counts, statuses and Foundry links only."""
-    lines = [f"Status: **{summary['status']}** (report-only, not a gate)", ""]
-    evaluators = summary.get("evaluators") or {}
-    if evaluators:
-        lines += ["| Evaluator | Passed | Failed | Known failures | Errored | Excluded |",
-                  "| --- | --- | --- | --- | --- | --- |"]
-        lines += [f"| {name} | {c['passed']} | {c['failed']} | {c['known_failures']} | {c['errored']} "
-                  f"| {c['excluded']} |" for name, c in evaluators.items()]
-        lines.append("")
-    links = [f"[Run {number} in Foundry]({run['report_url'].replace(')', '%29')})"
-             for number, run in enumerate(summary.get("runs", []), start=1) if run.get("report_url")]
-    if links:
-        lines += [" · ".join(links), ""]
-    if summary.get("incomplete_cases"):
-        lines += [f"Not judged (no completed answer): {', '.join(summary['incomplete_cases'])}", ""]
-    return "\n".join(lines)
-
-
-def collect_results(output_items: list[Any]) -> dict[str, dict[str, bool | None]]:
-    """Composite evaluators emit several results under one name; a case passes only if all do."""
-    results: dict[str, dict[str, bool | None]] = {}
-    for item in output_items:
-        datasource_item = getattr(item, "datasource_item", None) or {}
-        case_id = datasource_item.get("case_id")
-        for result in getattr(item, "results", None) or []:
-            name = result["name"] if isinstance(result, dict) else result.name
-            passed = result.get("passed") if isinstance(result, dict) else result.passed
-            bucket = results.setdefault(name, {})
-            # False beats an errored (None) result, which beats a pass.
-            bucket[case_id] = False if False in (bucket.get(case_id), passed) else (
-                None if None in (bucket.get(case_id, True), passed) else True)
-    return results
-
-
 def submit(
     case_set_name: str, case_set: CaseSet, rows: list[dict[str, Any]], *,
     endpoint: str, deployment: str, agent_deployments: list[str],
@@ -227,9 +151,8 @@ def submit(
                 criteria.append(testing_criterion(
                     evaluator, deployment, versions.get(evaluator.rubric) if evaluator.rubric else None,
                 ))
-            eval_id = resolve_evaluation(
-                openai_client, evaluation_name(case_set_name, criteria, deployment, with_tools),
-                criteria, with_tools)
+            eval_name = evaluation_name(case_set_name, criteria, deployment, with_tools)
+            eval_id = resolve_evaluation(openai_client, eval_name, criteria, with_tools)
             run = openai_client.evals.runs.create(
                 eval_id=eval_id, name=run_name(case_set_name, deployment),
                 metadata={key: value for key, value in {
@@ -241,13 +164,13 @@ def submit(
                 }},
             )
             finished = _wait(openai_client, eval_id, run.id, timeout_seconds, poll_seconds)
-            results: dict[str, dict[str, bool | None]] = {}
+            results = {}
             if finished.status == "completed":
                 results = collect_results(list(openai_client.evals.runs.output_items.list(
                     run_id=run.id, eval_id=eval_id,
                 )))
             outcomes.append({
-                "eval_id": eval_id, "run_id": run.id, "status": finished.status,
+                "eval_id": eval_id, "eval_name": eval_name, "run_id": run.id, "status": finished.status,
                 "report_url": getattr(finished, "report_url", None),
                 "evaluators": evaluators, "case_ids": [row["case_id"] for row in group_rows],
                 "results": results,
