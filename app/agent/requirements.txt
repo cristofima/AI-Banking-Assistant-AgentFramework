@@ -1,6 +1,4 @@
 .
-agent-detector==2.0.0 ; sys_platform != 'emscripten'
-    # via fastapi-cloud-cli
 agent-framework-core==1.29.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
@@ -33,10 +31,6 @@ aiohttp==3.13.5 ; sys_platform != 'emscripten'
     #   microsoft-opentelemetry
 aiosignal==1.4.0 ; sys_platform != 'emscripten'
     # via aiohttp
-annotated-doc==0.0.5 ; sys_platform != 'emscripten'
-    # via
-    #   fastapi
-    #   typer
 annotated-types==0.8.0 ; sys_platform != 'emscripten'
     # via pydantic
 anyio==4.15.1 ; sys_platform != 'emscripten'
@@ -47,7 +41,6 @@ anyio==4.15.1 ; sys_platform != 'emscripten'
     #   openai
     #   sse-starlette
     #   starlette
-    #   watchfiles
 asgiref==3.12.1 ; sys_platform != 'emscripten'
     # via opentelemetry-instrumentation-asgi
 attrs==26.1.0 ; sys_platform != 'emscripten'
@@ -103,39 +96,18 @@ certifi==2026.7.22 ; sys_platform != 'emscripten'
     #   httpx
     #   msrest
     #   requests
-    #   sentry-sdk
 cffi==2.1.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'emscripten'
     # via cryptography
 charset-normalizer==3.5.1 ; sys_platform != 'emscripten'
     # via requests
 click==8.5.0 ; sys_platform != 'emscripten'
-    # via
-    #   rich-toolkit
-    #   uvicorn
-colorama==0.4.6 ; sys_platform == 'win32'
-    # via typer
+    # via uvicorn
 cryptography==50.0.1 ; sys_platform != 'emscripten'
     # via
     #   azure-identity
     #   azure-storage-blob
     #   msal
     #   pyjwt
-detect-installer==0.2.1 ; sys_platform != 'emscripten'
-    # via fastapi-cloud-cli
-dnspython==2.8.0 ; sys_platform != 'emscripten'
-    # via email-validator
-email-validator==2.3.0 ; sys_platform != 'emscripten'
-    # via
-    #   fastapi
-    #   pydantic
-fastapi==0.141.1 ; sys_platform != 'emscripten'
-    # via banking-assistant-agent
-fastapi-cli==0.0.32 ; sys_platform != 'emscripten'
-    # via fastapi
-fastapi-cloud-cli==0.26.0 ; sys_platform != 'emscripten'
-    # via fastapi-cli
-fastar==0.12.0 ; sys_platform != 'emscripten'
-    # via fastapi-cloud-cli
 frozenlist==1.8.0 ; sys_platform != 'emscripten'
     # via
     #   aiohttp
@@ -155,17 +127,11 @@ hpack==4.2.0 ; sys_platform != 'emscripten'
     # via h2
 httpcore==1.0.9 ; sys_platform != 'emscripten'
     # via httpx
-httpcore2==2.13.1 ; sys_platform != 'emscripten'
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
     # via httpx2
-httptools==0.8.0 ; sys_platform != 'emscripten'
-    # via uvicorn
 httpx==0.29.0 ; sys_platform != 'emscripten'
-    # via
-    #   agent-framework-foundry
-    #   banking-assistant-agent
-    #   fastapi
-    #   fastapi-cloud-cli
-httpx2==2.13.1 ; sys_platform != 'emscripten'
+    # via agent-framework-foundry
+httpx2==2.18.1 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
     #   mcp
@@ -177,7 +143,6 @@ hyperframe==6.1.0 ; sys_platform != 'emscripten'
 idna==3.20 ; sys_platform != 'emscripten'
     # via
     #   anyio
-    #   email-validator
     #   httpx
     #   httpx2
     #   requests
@@ -189,20 +154,12 @@ isodate==0.7.2 ; sys_platform != 'emscripten'
     #   azure-ai-projects
     #   azure-storage-blob
     #   msrest
-itsdangerous==2.2.0 ; sys_platform != 'emscripten'
-    # via fastapi
-jinja2==3.1.6 ; sys_platform != 'emscripten'
-    # via fastapi
 jiter==0.17.0 ; sys_platform != 'emscripten'
     # via openai
 jsonschema==4.26.0 ; sys_platform != 'emscripten'
     # via mcp
 jsonschema-specifications==2025.9.1 ; sys_platform != 'emscripten'
     # via jsonschema
-markdown-it-py==4.2.0 ; sys_platform != 'emscripten'
-    # via rich
-markupsafe==3.0.3 ; sys_platform != 'emscripten'
-    # via jinja2
 mcp==2.3.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-foundry
@@ -210,8 +167,6 @@ mcp==2.3.0 ; sys_platform != 'emscripten'
     #   banking-assistant-agent
 mcp-types==2.3.0 ; sys_platform != 'emscripten'
     # via mcp
-mdurl==0.1.2 ; sys_platform != 'emscripten'
-    # via markdown-it-py
 microsoft-opentelemetry==1.4.0 ; sys_platform != 'emscripten'
     # via azure-ai-agentserver-core
 msal==1.39.0 ; sys_platform != 'emscripten'
@@ -412,21 +367,14 @@ pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementatio
 pydantic==2.13.5 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-core
-    #   fastapi
-    #   fastapi-cloud-cli
     #   mcp
     #   mcp-types
     #   openai
-    #   pydantic-extra-types
     #   pydantic-settings
 pydantic-core==2.46.5 ; sys_platform != 'emscripten'
     # via pydantic
-pydantic-extra-types==2.11.1 ; sys_platform != 'emscripten'
-    # via fastapi
 pydantic-settings==2.15.0 ; sys_platform != 'emscripten'
-    # via fastapi
-pygments==2.21.0 ; sys_platform != 'emscripten'
-    # via rich
+    # via banking-assistant-agent
 pyjwt==2.10.1 ; sys_platform != 'emscripten'
     # via
     #   mcp
@@ -436,20 +384,14 @@ python-dotenv==1.2.3 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-core
     #   pydantic-settings
-    #   uvicorn
 python-multipart==0.0.32 ; sys_platform != 'emscripten'
-    # via
-    #   fastapi
-    #   mcp
+    # via mcp
 pywin32==312 ; sys_platform == 'win32'
     # via
     #   azure-monitor-opentelemetry-exporter
     #   mcp
 pyyaml==6.0.3 ; sys_platform != 'emscripten'
-    # via
-    #   agent-framework-core
-    #   fastapi
-    #   uvicorn
+    # via agent-framework-core
 referencing==0.37.0 ; sys_platform != 'emscripten'
     # via
     #   jsonschema
@@ -467,24 +409,10 @@ requests==2.34.2 ; sys_platform != 'emscripten'
     #   requests-oauthlib
 requests-oauthlib==2.0.0 ; sys_platform != 'emscripten'
     # via msrest
-rich==15.0.0 ; sys_platform != 'emscripten'
-    # via
-    #   rich-toolkit
-    #   typer
-rich-toolkit==0.20.5 ; sys_platform != 'emscripten'
-    # via
-    #   fastapi-cli
-    #   fastapi-cloud-cli
-rignore==0.8.1 ; sys_platform != 'emscripten'
-    # via fastapi-cloud-cli
 rpds-py==2026.6.3 ; sys_platform != 'emscripten'
     # via
     #   jsonschema
     #   referencing
-sentry-sdk==2.70.0 ; sys_platform != 'emscripten'
-    # via fastapi-cloud-cli
-shellingham==1.5.4 ; sys_platform != 'emscripten'
-    # via typer
 sniffio==1.3.1 ; sys_platform != 'emscripten'
     # via openai
 sse-starlette==3.4.11 ; sys_platform != 'emscripten'
@@ -492,7 +420,6 @@ sse-starlette==3.4.11 ; sys_platform != 'emscripten'
 starlette==1.7.0 ; sys_platform != 'emscripten'
     # via
     #   azure-ai-agentserver-core
-    #   fastapi
     #   mcp
     #   sse-starlette
 tenacity==9.1.4 ; sys_platform != 'emscripten'
@@ -501,10 +428,6 @@ truststore==0.10.4 ; sys_platform != 'emscripten'
     # via
     #   httpcore2
     #   httpx2
-typer==0.27.2 ; sys_platform != 'emscripten'
-    # via
-    #   fastapi-cli
-    #   fastapi-cloud-cli
 typing-extensions==4.16.0 ; sys_platform != 'emscripten'
     # via
     #   agent-framework-core
@@ -514,7 +437,6 @@ typing-extensions==4.16.0 ; sys_platform != 'emscripten'
     #   azure-core
     #   azure-identity
     #   azure-storage-blob
-    #   fastapi
     #   httpx2
     #   mcp
     #   mcp-types
@@ -525,34 +447,18 @@ typing-extensions==4.16.0 ; sys_platform != 'emscripten'
     #   opentelemetry-semantic-conventions
     #   pydantic
     #   pydantic-core
-    #   pydantic-extra-types
     #   referencing
-    #   rich-toolkit
     #   starlette
     #   typing-inspection
 typing-inspection==0.4.4 ; sys_platform != 'emscripten'
     # via
-    #   fastapi
     #   mcp
     #   pydantic
     #   pydantic-settings
 urllib3==2.8.0 ; sys_platform != 'emscripten'
-    # via
-    #   requests
-    #   sentry-sdk
+    # via requests
 uvicorn==0.58.0 ; sys_platform != 'emscripten'
-    # via
-    #   banking-assistant-agent
-    #   fastapi
-    #   fastapi-cli
-    #   fastapi-cloud-cli
-    #   mcp
-uvloop==0.22.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'emscripten' and sys_platform != 'win32'
-    # via uvicorn
-watchfiles==1.3.0 ; sys_platform != 'emscripten'
-    # via uvicorn
-websockets==16.1.1 ; sys_platform != 'emscripten'
-    # via uvicorn
+    # via mcp
 wrapt==1.17.3 ; sys_platform != 'emscripten'
     # via
     #   microsoft-opentelemetry
