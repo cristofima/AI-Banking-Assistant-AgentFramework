@@ -2,7 +2,6 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from banking_shared.tracing import create_meter_provider, create_tracer_provider
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 import uvicorn
 from banking_transaction.observability.logging_config import configure_logging
 from banking_transaction.mcp_tools import mcp
@@ -23,18 +22,20 @@ def create_app() -> FastAPI:
 
    #Add mcp server to the FastAPI app
     mcp_app = mcp.http_app(path='/')
-    app = FastAPI(title="Transaction API and MCP server", lifespan=mcp_app.lifespan)
-    app.mount("/mcp", mcp_app)
-    FastAPIInstrumentor.instrument_app(
-        app,
-        exclude_spans=["send", "receive"],
-        tracer_provider=create_tracer_provider(
-            "banking-assistant-transaction", os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
-        ),
-        meter_provider=create_meter_provider(
-            "banking-assistant-transaction", os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
-        ),
+    app = FastAPI(
+        title="Transaction API and MCP server",
+        lifespan=mcp_app.lifespan,
+        telemetry={
+            "tracer_provider": create_tracer_provider(
+                "banking-assistant-transaction", os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
+            ),
+            "meter_provider": create_meter_provider(
+                "banking-assistant-transaction", os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
+            ),
+            "operation_spans": False,
+        },
     )
+    app.mount("/mcp", mcp_app)
 
     # Include the transaction router
     app.include_router(transaction_routers, prefix="/api/transactions", tags=["transactions"])

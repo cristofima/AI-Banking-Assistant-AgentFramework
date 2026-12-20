@@ -10,10 +10,10 @@
 - **Identity**:
 - **Responses BFF**:
 - **Frontend**:
-- **Business API**:
+- **Business API** (Account, Transaction, Shared):
 - **Data**:
-- **Evaluation/CI**:
-- **Infra**:
+- **Evaluation/CI** (including Sonar and path filters):
+- **Infra** (Terraform, azd roots, CD):
 - **Docs**:
 
 ## Type of Change
@@ -34,8 +34,9 @@
 
 <!-- Mark one compatibility status only when supported by evidence or author
 confirmation. Absence of ! or BREAKING CHANGE does not prove compatibility.
-Describe affected contracts, routes, authentication/ownership, data migrations,
-or deployment requirements, including mitigation or migration steps. -->
+Describe affected contracts, routes, authentication/ownership, OAuth/Toolbox consent,
+locale behavior, data migrations, hosted-agent packaging or deployment requirements,
+including mitigation or migration steps. -->
 
 - [ ] Breaking change
 - [ ] No breaking change confirmed
@@ -82,7 +83,9 @@ Statuses: Passed, Failed, Not run, Blocked, Evidence unavailable, Not applicable
 Add manual checks, screenshots/recordings for relevant UI changes, and CI run or
 artifact links here when available; do not add empty subsections or default to N/A.
 Distinguish local, CI, and hosted results. Tests or protocol smoke do not establish
-real-data parity, end-to-end authorization, or hosted identity transport.
+real-data parity, end-to-end authorization, or hosted identity transport. Model-backed
+evaluation runs only from same-repository PRs or an authorized local checkout; report
+it as Not run when it was not executed.
 Never include credentials, tokens, customer data, or links to local-only handoffs. -->
 
 ## Checklist
@@ -91,7 +94,8 @@ Never include credentials, tokens, customer data, or links to local-only handoff
 
 - [ ] Tests were added or updated for changed behavior, or a clear coverage limitation is provided
 - [ ] No secrets, passwords, tokens, or sensitive customer data were added to code/logs/config/evidence
-- [ ] Documentation was updated when behavior or workflows changed
+- [ ] Documentation was updated when behavior or workflows changed (declarative current behavior, no validation history)
+- [ ] Customer-owned resource access, if changed, keeps service-layer ownership checks and fail-closed identity
 
 ## Related Issues
 

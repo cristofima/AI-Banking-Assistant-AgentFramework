@@ -8,11 +8,11 @@ dependencies = [
     "authlib==1.9.5",
     "aiohttp>=3.9,<4",
     "azure-identity==1.27.0",
-    "fastapi==0.141.1",
-    "httpx==0.28.1",
+    "fastapi==0.168.3",
+    "httpx==0.29.0",
     "pyjwt==2.10.1",
     "pydantic-settings>=2.0,<3",
-    "uvicorn==0.54.0",
+    "uvicorn==0.58.0",
 ]
 
 [tool.uv.sources]

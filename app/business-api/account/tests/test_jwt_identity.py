@@ -1,7 +1,7 @@
 """Synthetic application JWT revocation and customer-role boundary regressions."""
 from typing import Any
 
-import httpx
+import httpx2
 import jwt
 import pytest
 from fastapi import HTTPException
@@ -24,13 +24,13 @@ async def invoke(payload: dict[str, Any], secret: str = SECRET) -> str:
 async def test_customer_introspected_each_time(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
     profile = {k: v for k, v in claims().items() if k not in ("iss", "aud", "exp")}
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         assert request.headers["Authorization"] == "Bearer synthetic-internal-secret"
         assert request.url.path == "/internal/introspect"
         assert request.extensions["timeout"]["read"] == 3
         assert set(__import__("json").loads(request.content)) == {"token"}
         calls.append(request)
-        return httpx.Response(200, json=profile)
+        return httpx2.Response(200, json=profile)
     transport(monkeypatch, handler)
     assert await invoke(claims()) == "customer-1"
     assert await invoke(claims()) == "customer-1"
@@ -70,7 +70,7 @@ async def test_signature(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.parametrize("status", [401, 500, 403, 302])
 async def test_introspection_status(monkeypatch: pytest.MonkeyPatch, status: int) -> None:
-    transport(monkeypatch, lambda request: httpx.Response(status))
+    transport(monkeypatch, lambda request: httpx2.Response(status))
     with pytest.raises(HTTPException) as error:
         await invoke(claims())
     assert error.value.status_code == (401 if status == 401 else 503)
@@ -81,7 +81,7 @@ async def test_introspection_status(monkeypatch: pytest.MonkeyPatch, status: int
 async def test_identity_mismatch(monkeypatch: pytest.MonkeyPatch, field: str, value: Any) -> None:
     profile = {k: v for k, v in claims().items() if k not in ("iss", "aud", "exp")}
     profile[field] = value
-    transport(monkeypatch, lambda request: httpx.Response(200, json=profile))
+    transport(monkeypatch, lambda request: httpx2.Response(200, json=profile))
     with pytest.raises(HTTPException) as error:
         await invoke(claims())
     assert error.value.status_code == 401
@@ -89,15 +89,15 @@ async def test_identity_mismatch(monkeypatch: pytest.MonkeyPatch, field: str, va
 
 @pytest.mark.parametrize("body", [{}, [], {"identity_version": True}])
 async def test_malformed_profile(monkeypatch: pytest.MonkeyPatch, body: Any) -> None:
-    transport(monkeypatch, lambda request: httpx.Response(200, json=body))
+    transport(monkeypatch, lambda request: httpx2.Response(200, json=body))
     with pytest.raises(HTTPException) as error:
         await invoke(claims())
     assert error.value.status_code == 503
 
 
 async def test_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ReadTimeout("synthetic", request=request)
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ReadTimeout("synthetic", request=request)
     transport(monkeypatch, handler)
     with pytest.raises(HTTPException) as error:
         await invoke(claims())
@@ -123,10 +123,10 @@ async def test_revocation_between_requests(monkeypatch: pytest.MonkeyPatch) -> N
     calls = 0
     profile = {k: v for k, v in claims().items() if k not in ("iss", "aud", "exp")}
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         nonlocal calls
         calls += 1
-        return httpx.Response(200, json=profile) if calls == 1 else httpx.Response(401)
+        return httpx2.Response(200, json=profile) if calls == 1 else httpx2.Response(401)
 
     transport(monkeypatch, handler)
     assert await invoke(claims()) == "customer-1"
@@ -137,7 +137,7 @@ async def test_revocation_between_requests(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 async def test_invalid_json_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
-    transport(monkeypatch, lambda request: httpx.Response(200, content=b"not-json"))
+    transport(monkeypatch, lambda request: httpx2.Response(200, content=b"not-json"))
     with pytest.raises(HTTPException) as error:
         await invoke(claims())
     assert error.value.status_code == 503

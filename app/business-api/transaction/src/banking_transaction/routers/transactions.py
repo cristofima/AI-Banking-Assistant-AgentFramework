@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 import logging
-from typing import Annotated, Optional
+from typing import Annotated
 
 from banking_shared.jwt_identity import get_jwt_customer_id
 from banking_transaction.models.transactions import Transaction, TransactionPage
@@ -44,8 +44,8 @@ def get_card_transaction_history(
 def get_transaction_history(
     product_number: str,
     customer_id: Annotated[str, Depends(get_jwt_customer_id)],
-    start_date: Optional[date] = None,
-    end_date: Optional[date] = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
@@ -72,9 +72,9 @@ def get_transaction_history(
 def get_transactions(
     product_number: str,
     customer_id: Annotated[str, Depends(get_jwt_customer_id)],
-    payment_type: Optional[str] = Query(None),
-    transaction_type: Optional[str] = Query(None),
-    card_product_number: Optional[str] = Query(None),
+    payment_type: Annotated[str | None, Query()] = None,
+    transaction_type: Annotated[str | None, Query()] = None,
+    card_product_number: Annotated[str | None, Query()] = None,
 ):
     """Get transactions for an account. Optionally filter by payment type.
     """

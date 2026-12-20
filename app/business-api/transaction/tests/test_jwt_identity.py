@@ -4,7 +4,7 @@ Generic JWT verification is covered in Account's test_jwt_identity.py."""
 from typing import Any
 from unittest.mock import Mock
 
-import httpx
+import httpx2
 import jwt
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -65,8 +65,8 @@ async def test_staff_cannot_enter_customer_dispute_routes(
         del payload["customer_id"]
     token = jwt.encode(payload, SECRET, algorithm="HS256")
 
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://transaction"
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(app=app), base_url="http://transaction"
     ) as client:
         response = await client.request(
             method, "/api/support-cases" + path, json=body,
@@ -106,26 +106,26 @@ async def test_dispute_routes_recheck_identity_before_every_service_call(
     profile = {key: value for key, value in payload.items() if key not in ("iss", "aud", "exp")}
     calls = 0
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         nonlocal calls
         calls += 1
         if calls == 1:
-            return httpx.Response(200, json=profile)
+            return httpx2.Response(200, json=profile)
         if change == "revoked":
-            return httpx.Response(401)
+            return httpx2.Response(401)
         if change == "outage":
-            raise httpx.ReadTimeout("Synthetic Identity outage", request=request)
+            raise httpx2.ReadTimeout("Synthetic Identity outage", request=request)
         current = dict(profile)
         if change == "version":
             current["identity_version"] = 2
         else:
             current["role"] = change
-        return httpx.Response(200, json=current)
+        return httpx2.Response(200, json=current)
 
     transport(monkeypatch, handler)
     token = jwt.encode(payload, SECRET, algorithm="HS256")
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://transaction"
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(app=app), base_url="http://transaction"
     ) as client:
         first = await client.request(
             method, "/api/support-cases" + path, json=body,

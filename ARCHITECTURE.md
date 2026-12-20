@@ -268,7 +268,7 @@ and focused checks; local Copilot notes complement it, not a second policy sourc
   `--project`/`--directory` options from the repository root.
 - **Controlled diagnostics, not credential dumps.** BFF/Identity OAuth logs expose
   rejection categories, never codes, state, PKCE material, tokens or raw exceptions.
-  Agent telemetry and BFF `config/tracing.py` support tracing; configured telemetry
+  Agent telemetry and the services' native FastAPI telemetry support tracing; configured telemetry
   is not proof of deployed monitoring or successful execution. Local agent tasks explicitly
   enable sensitive GenAI message capture for debugging; ignored backend logs can contain
   conversation content. The local output adapter redacts common credential patterns,

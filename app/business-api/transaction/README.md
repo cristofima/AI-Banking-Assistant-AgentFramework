@@ -428,4 +428,4 @@ Set-Location app\business-api\transaction
 
 With writes disabled the PostgreSQL cases skip; this verifies the offline
 rollback/recovery checks and collection, not PostgreSQL
-execution. The existing FastAPI/Starlette test-client deprecation warning remains.
+execution.
