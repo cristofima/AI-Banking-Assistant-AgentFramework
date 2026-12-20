@@ -19,6 +19,7 @@ ci: &ci
   - '.github/path-filters/eval.yml'
   - '.github/actions/ci-python/**'
   - '.github/actions/appservice-preflight/**'
+  - '.github/scripts/evaluation-report*.cjs'
 
 # Shared evaluation code: a change here can affect every area.
 evals_core: &evals_core

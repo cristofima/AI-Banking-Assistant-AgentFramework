@@ -13,6 +13,7 @@ on:
       - ".github/path-filters/eval.yml"
       - ".github/actions/ci-python/**"
       - ".github/actions/appservice-preflight/**"
+      - ".github/scripts/evaluation-report*.cjs"
       - "!**/*.md"
       - "!evals/results/**"
   pull_request:
@@ -59,6 +60,8 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Verify hosted deployment validation
         run: node --test .github/actions/appservice-preflight/hosted.test.cjs .github/actions/appservice-preflight/preflight.test.cjs
+      - name: Verify evaluation report script
+        run: node --test .github/scripts/evaluation-report.test.cjs
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           python-version: "3.11"
@@ -433,6 +436,10 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
       - name: Download replay summary
         continue-on-error: true
         uses: actions/download-artifact@v8.0.2
@@ -457,38 +464,8 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         with:
           script: |
-            const fs = require('fs');
-            const marker = '<!-- banking-evaluation-report -->';
-            const needs = JSON.parse(process.env.NEEDS);
-            const read = (path) => fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : null;
-            const replay = read('report/replay-summary.md') ?? '## MCP Replay Smoke\n\nFAILED: no report; execution is not verified.';
-            let judges = 'Not run.';
-            const section = read('report/foundry-mcp-replay.md');
-            if (section) {
-              judges = section;
-            } else if (needs['foundry-evaluators'].result !== 'skipped') {
-              judges = 'No evaluator status was produced.';
-            }
-            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            let judged = read('report/foundry-judged-replay.md');
-            if (!judged) {
-              judged = needs['judged-replay'].result === 'skipped' ? 'Not run.' : 'No evaluator status was produced.';
-            }
-            const calibration = read('report/foundry-calibration.md');
-            const compose = (judgedSection) => `${marker}\n**Evaluation gate:** ${needs['evaluation-gate'].result}\n\n${replay}\n\n## Foundry evaluators\n\n${judges}\n\n## Foundry evaluators (judged cases)\n\n${judgedSection}\n\n${calibration ? `## Foundry calibration\n\n${calibration}\n\n` : ''}[Run and evidence artifacts](${run})\n\nCommit: ${context.payload.pull_request.head.sha}`;
-            let body = compose(judged);
-            if (body.length > 60000) {
-              body = compose('The judged-case report is too long for this comment; see the run summary and artifacts.');
-            }
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              ...context.repo, issue_number: context.issue.number, per_page: 100
-            });
-            const existing = comments.find(comment => comment.user.type === 'Bot' && comment.body.startsWith(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({...context.repo, comment_id: existing.id, body});
-            } else {
-              await github.rest.issues.createComment({...context.repo, issue_number: context.issue.number, body});
-            }
+            const { run } = require('./.github/scripts/evaluation-report.cjs');
+            await run({ github, context, needs: JSON.parse(process.env.NEEDS) });
   replay-fork-notice:
     name: MCP Replay Smoke unavailable (fork)
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository

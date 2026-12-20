@@ -65,7 +65,9 @@ directory to both layers.
   changes: do not make it a required branch-protection check.
 - `evaluation-report` upserts one PR comment (marker `banking-evaluation-report`)
   joining the gate result, the replay protocol summary and the Foundry evaluator
-  counts. It carries controlled statuses only.
+  counts. It carries controlled statuses only. The comment is built by
+  [evaluation-report.cjs](../scripts/evaluation-report.cjs), which `build-and-test`
+  covers with `node --test .github/scripts/evaluation-report.test.cjs`.
 - `foundry-evaluators` is report-only (`continue-on-error`). It runs after a
   successful replay smoke and scores the saved transcript through
   `banking_evals.foundry.run`. See the
