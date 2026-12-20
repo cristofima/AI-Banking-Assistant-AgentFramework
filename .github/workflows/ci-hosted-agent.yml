@@ -374,6 +374,7 @@ jobs:
             --output evals/results/foundry-judged-replay.json \
             --markdown-output evals/results/foundry-judged-replay.md --submit
       - name: Score known-bad calibration answers
+        if: ${{ !cancelled() }}
         run: |
           uv run --project evals --frozen --no-sync python -m banking_evals.foundry.calibration \
             --output evals/results/foundry-calibration.json \
@@ -404,6 +405,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  evaluation-gate:
     name: Evaluation gate
     needs: [changes, build-and-test, dispute-offline, semantic-technical-offline, replay-smoke]
     if: ${{ always() }}
