@@ -30,13 +30,7 @@ services:
         server_label: account
         server_url: ${ACCOUNT_MCP_URL}
         project_connection_id: account-mcp
-        allowed_tools:
-          - getAccountsByUserName
-          - getAccountDetails
-          - getRegisteredBeneficiary
-          - getCreditCards
-          - discoverCardsBySuffix
-          - getCardDetails
+        require_approval: never
   transaction-tools:
     host: azure.ai.toolbox
     description: >
@@ -46,18 +40,19 @@ services:
         server_label: transaction
         server_url: ${TRANSACTION_MCP_URL}
         project_connection_id: transaction-mcp
-        allowed_tools:
-          - getTransactionsByRecipientName
-          - getCardTransactions
-          - getLastTransactions
-          - getTransactionRecognitionContext
-          - previewTransactionDispute
-          - reportTransactionDispute
-          - recoverTransactionDispute
-          - respondToDisputeApproval
-          - listSupportCases
-          - getSupportCase
-          - getSupportCaseTimeline
+        # Dispute mutations (reportTransactionDispute, recoverTransactionDispute,
+        # respondToDisputeApproval) are omitted so they keep requiring approval.
+        require_approval:
+          never:
+            tool_names:
+              - getTransactionsByRecipientName
+              - getCardTransactions
+              - getLastTransactions
+              - getTransactionRecognitionContext
+              - previewTransactionDispute
+              - listSupportCases
+              - getSupportCase
+              - getSupportCaseTimeline
   home-banking-agent:
     host: azure.ai.agent
     project: .

@@ -272,7 +272,7 @@ secrets do not prove registration or callback/S256 interoperability.
 
 `azd deploy account-tools --no-prompt --cwd app/agent` (and `transaction-tools`) creates a
 Toolbox version from the agent manifest, with `project_connection_id` references and the
-existing tool allowlists. Deployment does not promote the version:
+`require_approval` policy. Deployment does not promote the version:
 `azd ai toolbox publish <toolbox> <version> --cwd app/agent` makes it the default, and republishing an earlier version rolls back.
 These commands affect only the Toolbox, not the hosted agent or model deployments.
 Deployment preview is unsupported for the `azure.ai.toolbox` host.

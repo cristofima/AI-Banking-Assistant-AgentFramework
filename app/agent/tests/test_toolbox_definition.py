@@ -20,7 +20,7 @@ def manifest() -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("service", ["account", "transaction"])
-def test_toolbox_allowlist_matches_active_mcp_tools(
+def test_toolbox_approval_policy_targets_active_mcp_tools(
     manifest: dict[str, Any], service: str,
 ) -> None:
     source_path = (
@@ -52,8 +52,17 @@ def test_toolbox_allowlist_matches_active_mcp_tools(
                     active_tools.add(exported_name.value)
     server = manifest["services"][f"{service}-tools"]["tools"][0]
     assert active_tools
-    assert set(server["allowed_tools"]) == active_tools
-    assert len(server["allowed_tools"]) == len(active_tools)
+    approval = server["require_approval"]
+    if service == "account":
+        assert approval == "never"
+        return
+    exempt = set(approval["never"]["tool_names"])
+    assert set(approval) == {"never"}
+    assert len(approval["never"]["tool_names"]) == len(exempt)
+    assert exempt <= active_tools
+    assert not exempt & {
+        "reportTransactionDispute", "recoverTransactionDispute", "respondToDisputeApproval",
+    }
 
 
 @pytest.mark.parametrize("service", ["account", "transaction"])
@@ -69,7 +78,7 @@ def test_each_toolbox_contains_only_its_connection_backed_server(
     assert server["type"] == "mcp"
     assert server["project_connection_id"] == f"{service}-mcp"
     assert set(server) == {
-        "type", "server_label", "server_url", "project_connection_id", "allowed_tools",
+        "type", "server_label", "server_url", "project_connection_id", "require_approval",
     }
     assert f"{service}-tools" in manifest["services"]["home-banking-agent"]["uses"]
     assert "banking-tools" not in manifest["services"]
