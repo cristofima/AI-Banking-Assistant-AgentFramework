@@ -564,10 +564,10 @@ The [evaluation guide](../../evals/README.md) separates evidence levels:
   SDK memory sessions into the existing workflow. A model run uses a real Foundry
   model and synthetic signed identity, without the BFF, database, real business
   APIs, or application JWT. Production HTTP/authentication defaults stay intact.
-- [Dispute replay v2](../../evals/dispute_cases.json) contains 25 development-exposed
+- [Dispute replay v2](../../evals/datasets/dispute_cases.json) contains 25 development-exposed
   synthetic confirmation cases with frozen expanded inputs. Approval leaves every
   score band IN_REVIEW; score routes review, not legitimacy or financial effects.
-- [Historical scenarios](../../evals/scenarios.json) preserve 18 obsolete-policy
+- [Historical scenarios](../../evals/datasets/scenarios.json) preserve 18 obsolete-policy
   diagnostics. Their label-derived baseline and keyword classifier are not current
   acceptance or untouched held-out evidence.
 

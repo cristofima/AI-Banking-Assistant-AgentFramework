@@ -134,10 +134,11 @@ implementation from evidence still needed; it is not a claim of production readi
   dispute checks are not real-model dispute evaluation; they do not establish semantic
   quality, human verdicts, recorded financial effects, live authorization or hosted
   end-to-end acceptance.
-- **Foundry evaluators:** a separate, non-blocking CI job scores the saved replay
-  transcript with built-in quality and tool-use evaluators plus custom rubrics,
-  configured per case set in [judges.json](evals/judges.json). They are a report-only
-  quality layer, uncalibrated, and not evidence of authorization, consent, locale or
+- **Foundry evaluators:** separate, non-blocking CI jobs score the saved replay
+  transcripts (the 3 smoke cases and 9 judged cases) with built-in quality and tool-use
+  evaluators plus custom rubrics, and score known-bad calibration answers, all
+  configured per case set in [judges.json](evals/judging/judges.json). They are a report-only
+  quality layer, not yet calibrated for blocking, and not evidence of authorization, consent, locale or
   financial effects. See the
   [evaluation guide](evals/README.md#foundry-evaluators-report-only).
 - **Semantic evaluation:** eight synthetic en/es/pt

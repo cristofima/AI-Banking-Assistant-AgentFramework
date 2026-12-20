@@ -1,2 +1,2 @@
 *.sh text eol=lf
-evals/dispute_cases.json text eol=lf
+evals/datasets/dispute_cases.json text eol=lf

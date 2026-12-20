@@ -25,8 +25,8 @@ from banking_evals.semantic_provider import FoundryJudgeProvider
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("mode", choices=("capture", "judge"))
-    result.add_argument("--dataset", type=Path, default=resource("evals/semantic_cases.json"))
-    result.add_argument("--rubric", type=Path, default=resource("evals/semantic_rubric.json"))
+    result.add_argument("--dataset", type=Path, default=resource("evals/datasets/semantic_cases.json"))
+    result.add_argument("--rubric", type=Path, default=resource("evals/judging/semantic_rubric.json"))
     result.add_argument("--evidence", type=Path)
     result.add_argument("--output", type=Path, required=True)
     result.add_argument("--project-endpoint", required=True)

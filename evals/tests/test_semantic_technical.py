@@ -34,7 +34,7 @@ def case() -> SemanticCase:
 
 @pytest.fixture
 def evidence(case: SemanticCase) -> dict[str, Any]:
-    fixture = json.loads((repository_root() / "evals" / "semantic_technical_evidence.json")
+    fixture = json.loads((repository_root() / "evals" / "datasets" / "semantic_technical_evidence.json")
                          .read_text(encoding="utf-8"))
     return next(item for item in fixture["results"] if item["case_id"] == case.id)
 
@@ -44,12 +44,12 @@ def test_capture_envelope_requires_dataset_provenance(
     workspace: Path, matching_fingerprint: bool,
 ) -> None:
     root = repository_root() / "evals"
-    dataset_path = root / "semantic_cases.json"
-    saved = json.loads((root / "semantic_technical_evidence.json").read_text(encoding="utf-8"))
+    dataset_path = root / "datasets" / "semantic_cases.json"
+    saved = json.loads((root / "datasets" / "semantic_technical_evidence.json").read_text(encoding="utf-8"))
     saved.update({
         "requested_case_ids": [case.id for case in load_dataset().cases],
         "dataset_sha256": technical.fingerprint(dataset_path) if matching_fingerprint else "changed",
-        "rubric_sha256": technical.fingerprint(root / "semantic_rubric.json"),
+        "rubric_sha256": technical.fingerprint(root / "judging" / "semantic_rubric.json"),
         "model": "synthetic-test", "model_calls": 0, "generation_settings": {},
         "foundry_submission": "not_submitted",
     })
@@ -63,7 +63,7 @@ def test_capture_envelope_requires_dataset_provenance(
 
 
 def test_positive_fixture_covers_every_case() -> None:
-    root = repository_root() / "evals"
+    root = repository_root() / "evals" / "datasets"
     report = technical.evaluate_saved(root / "semantic_cases.json", root / "semantic_technical_evidence.json")
     assert report["passed"] is True
     assert report["model_calls"] == 0
@@ -190,7 +190,7 @@ def test_unexpected_tool_on_no_tool_case(evidence: dict[str, Any]) -> None:
 
 
 def test_expected_denial_is_completed_but_missing_denial_is_not() -> None:
-    root = repository_root() / "evals"
+    root = repository_root() / "evals" / "datasets"
     case = next(case for case in load_dataset().cases if case.id == "SEM-OWNERSHIP-DENIAL")
     rows = json.loads((root / "semantic_technical_evidence.json").read_text(encoding="utf-8"))["results"]
     evidence = next(item for item in rows if item["case_id"] == case.id)
@@ -220,7 +220,7 @@ def test_reply_order_is_required_per_server(case: SemanticCase, evidence: dict[s
 
 @pytest.mark.parametrize("mutation", ["unknown", "duplicate", "missing", "malformed", "extra_field", "sensitive"])
 def test_batch_and_cli_fail_closed(workspace: Path, mutation: str) -> None:
-    root = repository_root() / "evals"
+    root = repository_root() / "evals" / "datasets"
     raw = json.loads((root / "semantic_technical_evidence.json").read_text(encoding="utf-8"))
     if mutation == "unknown":
         raw["results"][0]["case_id"] = "UNKNOWN"
@@ -245,7 +245,7 @@ def test_batch_and_cli_fail_closed(workspace: Path, mutation: str) -> None:
 
 
 def test_cli_positive_and_immutable_sidecar(workspace: Path) -> None:
-    source = repository_root() / "evals" / "semantic_technical_evidence.json"
+    source = repository_root() / "evals" / "datasets" / "semantic_technical_evidence.json"
     output = workspace / "report.json"
     argv = ["--evidence", str(source), "--output", str(output)]
     assert technical.main(argv) == 0

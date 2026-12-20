@@ -1,4 +1,4 @@
-"""Typed contract for evals/judges.json and the custom rubric definitions."""
+"""Typed contract for evals/judging/judges.json and the custom rubric definitions."""
 
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ class RubricDefinition(_Strict):
 
 
 def load_judges() -> JudgesConfig:
-    return JudgesConfig.model_validate_json(resource("evals/judges.json").read_text(encoding="utf-8"))
+    return JudgesConfig.model_validate_json(resource("evals/judging/judges.json").read_text(encoding="utf-8"))
 
 
 def load_rubric(name: str) -> RubricDefinition:

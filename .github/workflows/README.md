@@ -64,12 +64,21 @@ directory to both layers.
   prevent the workflow from starting, it never reports for Markdown-only or unrelated
   changes: do not make it a required branch-protection check.
 - `evaluation-report` upserts one PR comment (marker `banking-evaluation-report`)
-  joining the gate result, the replay protocol summary and the Foundry evaluator
-  counts. It carries controlled statuses only.
+  joining the gate result, the replay protocol summary, the Foundry evaluator
+  counts, the judged-case table and the calibration table. It carries controlled
+  statuses only. The comment is built by
+  [evaluation-report.cjs](../scripts/evaluation-report.cjs), which `build-and-test`
+  covers with `node --test .github/scripts/evaluation-report.test.cjs`.
 - `foundry-evaluators` is report-only (`continue-on-error`). It runs after a
   successful replay smoke and scores the saved transcript through
   `banking_evals.foundry.run`. See the
   [evaluation guide](../../evals/README.md#foundry-evaluators-report-only).
+- `judged-replay` is report-only (`continue-on-error`, 45-minute timeout). After a
+  successful replay smoke and `foundry-evaluators`, it replays the 9 cases of
+  `evals/datasets/judged_cases.json` with a real model, scores them with the
+  `mcp_replay_judged` case set and scores the known-bad calibration answers
+  (`banking_evals.foundry.calibration`). See the
+  [judged replay lane](../../evals/README.md#judged-replay-lane).
 - Model-backed jobs run only for same-repository pull requests; pushes never spend
   model budget.
 

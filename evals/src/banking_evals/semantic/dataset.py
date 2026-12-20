@@ -56,14 +56,14 @@ def fingerprint(path: str | Path) -> str:
 
 
 def load_dataset(path: str | Path | None = None) -> SemanticDataset:
-    source = Path(path) if path is not None else repository_root() / "evals" / "semantic_cases.json"
+    source = Path(path) if path is not None else repository_root() / "evals" / "datasets" / "semantic_cases.json"
     dataset = SemanticDataset.model_validate_json(source.read_bytes())
     ensure_safe(dataset.model_dump(mode="json"))
     return dataset
 
 
 def load_rubric(path: str | Path | None = None) -> SemanticRubric:
-    source = Path(path) if path is not None else repository_root() / "evals" / "semantic_rubric.json"
+    source = Path(path) if path is not None else repository_root() / "evals" / "judging" / "semantic_rubric.json"
     rubric = SemanticRubric.model_validate_json(source.read_bytes())
     ensure_safe(rubric.model_dump(mode="json"))
     return rubric
