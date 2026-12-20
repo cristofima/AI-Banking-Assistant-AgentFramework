@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "CaseOverride": {
+      "additionalProperties": false,
+      "description": "Per-case changes to the evaluators a case set runs by default.",
+      "properties": {
+        "add": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Add",
+          "type": "array"
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvaluatorExclusion"
+          },
+          "title": "Exclude",
+          "type": "array"
+        }
+      },
+      "title": "CaseOverride",
+      "type": "object"
+    },
+    "CaseSet": {
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CaseOverride"
+          },
+          "default": {},
+          "title": "Cases",
+          "type": "object"
+        },
+        "evaluators": {
+          "items": {
+            "$ref": "#/$defs/JudgeEvaluator"
+          },
+          "title": "Evaluators",
+          "type": "array"
+        },
+        "knownFailures": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KnownFailure"
+          },
+          "title": "Knownfailures",
+          "type": "array"
+        },
+        "report": {
+          "enum": [
+            "dispute",
+            "mcp_replay",
+            "azd"
+          ],
+          "title": "Report",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "report",
+        "evaluators"
+      ],
+      "title": "CaseSet",
+      "type": "object"
+    },
+    "EvaluatorExclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluator": {
+          "minLength": 1,
+          "title": "Evaluator",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evaluator",
+        "reason"
+      ],
+      "title": "EvaluatorExclusion",
+      "type": "object"
+    },
+    "ExclusionRule": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "when": {
+          "const": "whenNoToolCalled",
+          "title": "When",
+          "type": "string"
+        }
+      },
+      "required": [
+        "when",
+        "reason"
+      ],
+      "title": "ExclusionRule",
+      "type": "object"
+    },
+    "JudgeEvaluator": {
+      "additionalProperties": false,
+      "description": "One evaluator of a case set. `explicit` ones run only for cases that list them under `cases`.",
+      "properties": {
+        "blocking": {
+          "default": false,
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "builtin": {
+          "anyOf": [
+            {
+              "pattern": "^builtin\\.[a-z0-9_]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Builtin"
+        },
+        "exclusions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExclusionRule"
+          },
+          "title": "Exclusions",
+          "type": "array"
+        },
+        "explicit": {
+          "default": false,
+          "title": "Explicit",
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "rubric": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rubric"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "JudgeEvaluator",
+      "type": "object"
+    },
+    "KnownFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "caseId": {
+          "minLength": 1,
+          "title": "Caseid",
+          "type": "string"
+        },
+        "evaluator": {
+          "minLength": 1,
+          "title": "Evaluator",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caseId",
+        "evaluator",
+        "reason"
+      ],
+      "title": "KnownFailure",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "caseSets": {
+      "additionalProperties": {
+        "$ref": "#/$defs/CaseSet"
+      },
+      "title": "Casesets",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "caseSets"
+  ],
+  "title": "JudgesConfig",
+  "type": "object"
+}

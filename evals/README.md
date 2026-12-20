@@ -300,7 +300,11 @@ existing model deployment names, not agent names; replay does not provision mode
 Warnings about missing outgoing handoffs for AccountAgent and
 TransactionHistoryAgent reflect the intentional terminal-specialist topology. They
 are not themselves a protocol failure; unexpected calls or unused replies still fail
-replay and report validation. Prompt contracts and offline tests do not guarantee
+replay and report validation. A case that ends with no answer and an unconsumed reply
+can be a model rate limit rather than a protocol defect: the sanitized report hides
+the `ChatClientException`, which names `Model deployment rate limit exceeded` when the
+`gpt-5.4` deployment's tokens-per-minute limit is too low (the hosted manifest
+declares capacity 50 for that reason). Prompt contracts and offline tests do not guarantee
 real-model compliance; a separately authorized CI replay confirms runtime behavior.
 
 ## Evaluation methods
@@ -309,11 +313,117 @@ MCP smoke validates protocol contracts using real-model responses and synthetic 
 sessions. Dispute replay uses a deterministic comparator for structured consent,
 tool and outcome checks. Neither evaluates semantic quality through an LLM judge.
 
-The separate [azd-native evaluation recipe](../app/agent/eval.yaml) configures
-`eval_model: gpt-5.4-mini` and a locally generated semantic rubric. The rubric is
-ignored and is not distributed with the checkout. This is judge-model configuration,
-not evidence of a successful remote evaluation or a judge used by Hosted Agent CI.
-The custom identity-header limitation described above still applies to azd invoke/eval.
+The legacy [azd evaluation recipe](../app/agent/eval.yaml) configures
+`eval_model: gpt-5.4-mini` and the committed [smoke-core rubric](evaluators/smoke-core.json)
+over the held-out identity-independent dataset. `azd ai agent eval` no longer exists
+and `azd ai eval` reads its own `evals/azure.eval.yaml` instead, so this recipe is not
+consumed by the current extension and is not a judge used by Hosted Agent CI.
+The custom identity-header limitation described above still applies to invoking the
+hosted agent from azd.
+
+### Foundry evaluators (report-only)
+
+Foundry evaluators score a saved transcript for quality. They are an additional layer
+over replay: they never replace the deterministic checks of consent, tool protocol,
+ownership or persisted effects, and they are not authorization, locale or
+financial-effect evidence.
+
+**Datasets.** The cases are the repository's existing case files
+([dispute_cases.json](dispute_cases.json), [replay_cases.json](replay_cases.json), the
+held-out [JSONL](../app/agent/datasets/held-out-identity-independent.jsonl)). The rows
+Foundry receives are generated from a saved replay report (`--rows-output` writes them
+as JSONL under `evals/results/`, never committed). Each row has the request/response
+shape the agent-framework pipeline of the Python and .NET reference agents uses:
+`query` and `response` (strings), `query_messages` and `response_messages` (message
+arrays, earlier turns stay on the query side), `context` (tool results, capped at
+20,000 characters), `tool_definitions` (the real Account/Transaction MCP declarations)
+and `case_id`. The portal shows the columns an evaluator maps, so quality evaluators
+display the strings and agent or rubric evaluators the message arrays. Foundry rejects
+mixing `messages` with `query`/`response` on one evaluation, and rejects rows that
+carry `tool_definitions` unless every evaluator of that evaluation maps them, so the
+runner splits evaluators into one run per (judged cases, item shape).
+
+**Evaluator configuration.** [judges.json](judges.json) (schema:
+[judges.schema.json](judges.schema.json)) is the equivalent of the reference agents'
+`evals.json` and `judges.json`. Per case set it lists:
+
+| Field | Purpose |
+| --- | --- |
+| `evaluators[]` | The default evaluators of every case: `builtin` (for example `builtin.relevance`) or `rubric` (a file in [evaluators/](evaluators)), `blocking` (default `false`), `exclusions` (`whenNoToolCalled`, each with a reason) and `explicit` |
+| `cases.<id>.add` | Runs an `explicit` evaluator only for that case, so a new evaluator can target one query without touching the others |
+| `cases.<id>.exclude` | Skips a default evaluator for that case, with a reason |
+| `knownFailures[]` | A judge verdict that is understood and expected for a case (still run and counted separately) |
+
+| File | Purpose |
+| --- | --- |
+| [evaluators/](evaluators) | Custom rubric definitions (`type`, `scoring`, `dimensions`), the file `azd ai eval evaluator create <name> --from-file` accepts; the runner registers each under its file name and reuses an existing version with the same authored definition (`banking-policy`, `dispute-case-handling`, `smoke-core`) |
+| [calibration/](calibration) | Answers that must be scored low; an offline test checks that each reaches a configured judge |
+
+The schema is generated from the models in `banking_evals.foundry.config`; regenerate
+it with `schema_text()` after changing them. Default evaluators are the individual
+built-ins (`relevance`, `coherence`, `groundedness`, `task_completion`,
+`tool_selection`, `tool_input_accuracy`, `tool_output_utilization`,
+`tool_call_success`) plus the `banking-policy` rubric; composite evaluators such as
+`builtin.output_quality` are supported by the mapping and can be added in the config.
+The judge deployment needs enough tokens per minute for these parallel evaluators; a
+too-low limit surfaces as errored results (`429`) and an `incomplete` summary.
+
+```powershell
+# Validate configuration and export rows without any cloud call
+rtk proxy uv run --project evals --extra model python -m banking_evals.foundry.run `
+  --case-set mcp_replay --report evals\results\mcp-replay.json `
+  --rows-output evals\results\foundry-mcp-replay.jsonl --output evals\results\foundry-mcp-replay.json
+```
+
+Adding `--submit` (with `FOUNDRY_PROJECT_ENDPOINT`, `JUDGE_MODEL_DEPLOYMENT_NAME` and the
+agent deployment variables `MODEL_DEPLOYMENT_NAME`, `TRIAGE_MODEL_DEPLOYMENT_NAME`,
+`ACCOUNT_MODEL_DEPLOYMENT_NAME` and `TRANSACTION_MODEL_DEPLOYMENT_NAME`, or repeated
+`--agent-model`) creates remote evaluations and bills judge-model calls, so it needs
+explicit authorization. The runner refuses a judge deployment that serves the model of
+any agent deployment and cancels a remote run that exceeds its timeout. Runs use the
+default turn level; a composite evaluator emits several sub-results and
+a case passes only when all of them pass, an errored sub-result counts as errored, and
+the summary is `incomplete` when anything errored. That is why an expected ownership
+denial is listed under `knownFailures` for the evaluators that read it as a failure. Cases that
+did not finish with an answer for every turn are reported under `incomplete_cases` and
+not judged; each exported case also carries the authenticated profile locale as a
+system message so the locale rubric dimension can be judged. Hosted Agent CI runs the
+runner for same-repository PRs after a successful replay smoke, as a non-blocking job.
+The summary holds counts, statuses and scores only. The PR comment and job summary render
+it with `--markdown-output` as the reference agents do: one table per Foundry run listing
+every case of the dataset against the evaluators of that run (✅ passed, ❌ failed, ⚠️
+failed as a known failure, ⏭️ skipped by the judge, ⊘ excluded for that case, — no
+result, each with its score), the verdicts excused by a known failure with their
+configured reason, and a link from each run section to the judges' reasons in the
+Foundry portal. The comment is updated in place on every run of the same PR.
+
+Remote names follow one convention. An evaluation is reused per UTC day and
+configuration: `home-banking-agent__<case set>__<UTC day>__<judge>__cfg-<hash>`, where
+the hash covers the testing criteria (including rubric versions) and the item schema,
+so compatible runs group under one evaluation for the portal's run comparison and a
+changed mapping or rubric starts a new one. A run is named
+`<case set>-<ci|local>-<judge>-<UTC timestamp>[-<revision>]` and records the judge
+deployment and the workflow run id in its metadata. Rubric evaluators keep the name of
+their file and reuse an existing version with the same definition.
+
+`Microsoft-Decision-1.1` is deployable in the Foundry account and answers typed
+`choice` questions with per-option probabilities through
+`/providers/microsoft/v1/systemone`; it returns no rationale. Calling it needs the
+`Microsoft.CognitiveServices/accounts/AIServices/providers/action` data action, which
+Foundry Owner or Foundry User roles carry and a management-only Owner does not.
+Foundry cannot use it as a rubric judge directly. Using it for custom evaluators
+requires either a repository-owned judge client or an endpoint-based evaluator (a
+hosted HTTP endpoint plus a project connection, `azure-ai-projects>=2.11`); neither is
+implemented.
+A judge becomes blocking only after authorized calibration on known-good and
+known-bad transcripts and a recorded known-failure list. The semantic synthetic
+cases and the held-out dataset are not exported by this runner: semantic answers
+require a model run, and the held-out dataset runs through the azd recipe.
+
+### Default test tier
+
+Model-backed tests carry the `eval` pytest marker, which the default `addopts`
+(`-m 'not eval'`) excludes; offline CI never selects it.
 
 ### Offline checks and open acceptance
 
@@ -346,7 +456,7 @@ artifacts, and publishes controlled statuses in a persistent PR comment. Fork mo
 replay is explicitly not executed. Missing evidence or failed protocol checks fail
 the job. The existing Dispute Replay job remains offline; it does not add real-model
 dispute execution. This is not a semantic guardrail or dispute quality/authz gate.
-No runner creates a remote Foundry evaluation; local display names are not remote IDs.
+Remote Foundry evaluations are created only by the opt-in `--submit` runner described above; local display names are not remote IDs.
 The existing Dispute Replay job runs offline alignment regressions, the deterministic
 comparator and saved-evidence rescoring. These offline checks do not establish
 real-model dispute quality, semantics, real ownership, business approval, persisted

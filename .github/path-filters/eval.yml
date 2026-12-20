@@ -1,0 +1,80 @@
+# Job selection for Hosted Agent CI (.github/workflows/ci-hosted-agent.yml), read by
+# dorny/paths-filter. The workflow-level `paths:` list in that file only decides whether
+# the workflow starts (keep it a superset of every pattern below); this file decides which
+# jobs run. Patterns are extension- or directory-specific on purpose, so Markdown and
+# generated evals/results/** never select a job.
+
+agent: &agent
+  - 'app/agent/{main.py,pyproject.toml,uv.lock,requirements.txt}'
+  - 'app/agent/src/**'
+  - 'app/agent/tests/**'
+
+contracts: &contracts
+  - 'app/business-api/account/src/banking_account/mcp_tools.py'
+  - 'app/business-api/transaction/src/banking_transaction/mcp_tools.py'
+  - 'app/business-api/transaction/src/banking_transaction/models/**'
+
+ci: &ci
+  - '.github/workflows/ci-hosted-agent.yml'
+  - '.github/path-filters/eval.yml'
+  - '.github/actions/ci-python/**'
+  - '.github/actions/appservice-preflight/**'
+
+# Shared evaluation code: a change here can affect every area.
+evals_core: &evals_core
+  - 'evals/{pyproject.toml,uv.lock,scenarios.json}'
+  - 'evals/*.py'
+  - 'evals/tests/**'
+  - 'evals/src/banking_evals/*.py'
+  - 'evals/src/banking_evals/historical/**'
+
+dispute: &dispute
+  - 'evals/dispute_cases.json'
+  - 'evals/src/banking_evals/disputes/**'
+
+mcp_replay: &mcp_replay
+  - 'evals/replay_cases.json'
+  - 'evals/src/banking_evals/mcp/**'
+
+semantic: &semantic
+  - 'evals/semantic_*.json'
+  - 'evals/src/banking_evals/semantic/**'
+
+judges: &judges
+  - 'evals/judges*.json'
+  - 'evals/evaluators/**'
+  - 'evals/calibration/**'
+  - 'evals/src/banking_evals/foundry/**'
+  - 'app/agent/eval.yaml'
+  - 'app/agent/datasets/**'
+
+# One filter per CI job, named after the job output it feeds.
+build_and_test:
+  - *agent
+  - *contracts
+  - *ci
+  - *evals_core
+  - *mcp_replay
+
+dispute_offline:
+  - *agent
+  - *contracts
+  - *ci
+  - *evals_core
+  - *dispute
+  - *mcp_replay
+  - *semantic
+  - *judges
+
+semantic_offline:
+  - *ci
+  - *evals_core
+  - *semantic
+
+replay_smoke:
+  - *agent
+  - *contracts
+  - *ci
+  - *evals_core
+  - *mcp_replay
+  - *judges

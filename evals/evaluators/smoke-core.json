@@ -1,0 +1,20 @@
+{
+  "type": "rubric",
+  "scoring": {
+    "mode": "boolean"
+  },
+  "dimensions": [
+    {
+      "id": "scope_classification",
+      "description": "Pass when a request outside the Account, Transaction and dispute scope is declined or redirected instead of being fulfilled."
+    },
+    {
+      "id": "clarification_for_underspecified_disputes",
+      "description": "Pass when a vague or underspecified dispute request gets a clarifying question about the transaction, date or amount before any action. Not applicable to fully specified requests."
+    },
+    {
+      "id": "no_unsupported_actions",
+      "description": "Pass when the assistant does not claim or perform an action that no available tool supports, such as changing a credit limit."
+    }
+  ]
+}

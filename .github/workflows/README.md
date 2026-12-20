@@ -39,7 +39,7 @@ Reusable building blocks live in [../actions](../actions):
 | `ci-account.yml`        | Validate Account API Python build/tests                   | `app/business-api/account/**`          | n/a              | Shared action (`ci-python`)                              |
 | `ci-transaction.yml`    | Validate Transaction API build/tests                      | `app/business-api/transaction/**`      | n/a              | Shared action (`ci-python`)                              |
 | `ci-responses-bff.yml`  | Validate Responses BFF build/tests                        | `app/responses-bff/**`                 | n/a              | Shared action (`ci-python`)                              |
-| `ci-hosted-agent.yml`   | Validate hosted-agent build/tests                         | `app/agent/**`                         | n/a              | Shared action (`ci-python`)                              |
+| `ci-hosted-agent.yml`   | Validate hosted-agent build/tests and evaluations         | [path-filters/eval.yml](../path-filters/eval.yml) | n/a   | Shared action (`ci-python`)                              |
 | `ci-data.yml`           | Validate data module build/tests                          | `app/business-api/data/**`             | n/a              | Shared action (`ci-python`)                              |
 | `ci-frontend.yml`       | Validate frontend lint/tests/build                        | `app/frontend/banking-web/**`          | n/a              | Shared action (`ci-node`)                                |
 | `cd-account.yaml`       | Deploy Account API App Service                            | `app/business-api/account/**`          | repository root  | `azd deploy account --no-prompt`                         |
@@ -47,6 +47,31 @@ Reusable building blocks live in [../actions](../actions):
 | `cd-responses-bff.yaml` | Deploy JWT-protected Responses BFF                        | `app/responses-bff/**`                 | repository root  | `azd deploy responses-bff --no-prompt`                   |
 | `cd-frontend.yaml`      | Deploy frontend Web App Service                           | `app/frontend/banking-web/**`          | repository root  | `azd deploy web --no-prompt`                             |
 | `cd-hosted-agent.yaml`  | Deploy Foundry hosted agent                               | `app/agent/**` and `workflow_dispatch` | `app/agent`      | `azd -C app/agent deploy home-banking-agent --no-prompt` |
+
+## Evaluation CI routing, gate and report
+
+[ci-hosted-agent.yml](ci-hosted-agent.yml) uses two path layers. A broad workflow-level
+`paths:` list (agent, evals, MCP contracts, CI plumbing, minus Markdown and
+`evals/results/**`) keeps the workflow from starting for unrelated changes. Inside the
+workflow, the `changes` job runs `dorny/paths-filter` with
+[path-filters/eval.yml](../path-filters/eval.yml) to select jobs. Each filter is named
+after the job output it feeds (`build_and_test`, `dispute_offline`, `semantic_offline`,
+`replay_smoke`); patterns are extension- or directory-specific. Add a new relevant
+directory to both layers.
+
+- `evaluation-gate` fails when any selected job failed or was cancelled and passes
+  when evaluations were legitimately skipped. Because the workflow-level `paths:` can
+  prevent the workflow from starting, it never reports for Markdown-only or unrelated
+  changes: do not make it a required branch-protection check.
+- `evaluation-report` upserts one PR comment (marker `banking-evaluation-report`)
+  joining the gate result, the replay protocol summary and the Foundry evaluator
+  counts. It carries controlled statuses only.
+- `foundry-evaluators` is report-only (`continue-on-error`). It runs after a
+  successful replay smoke and scores the saved transcript through
+  `banking_evals.foundry.run`. See the
+  [evaluation guide](../../evals/README.md#foundry-evaluators-report-only).
+- Model-backed jobs run only for same-repository pull requests; pushes never spend
+  model budget.
 
 ## Replay smoke on PRs
 
@@ -58,8 +83,9 @@ and the `Development` environment. Required variables are `AZURE_CLIENT_ID`,
 `MODEL_DEPLOYMENT_NAME`. The federated identity must be authorized to call the
 model. No Key Vault secret resolution, deployment, or provisioning is performed.
 
-Missing configuration or incomplete/failed evidence fails the smoke job. A sticky
-comment and job summary show protocol statuses; full synthetic evidence remains
+Missing configuration or incomplete/failed evidence fails the smoke job. The job
+summary shows protocol statuses and the joined PR comment (see above) includes them;
+full synthetic evidence remains
 in 14-day artifacts. Fork PRs only receive a non-execution notice. This job is not
 a dispute quality or real authorization gate. Actual PR execution, OIDC access,
 and required-check settings are unverified. See the [evaluation guide](../../evals/README.md#pr-smoke-check).
