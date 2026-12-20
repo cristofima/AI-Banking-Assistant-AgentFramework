@@ -422,6 +422,29 @@ Foundry cannot use it as a rubric judge directly. Using it for custom evaluators
 requires either a repository-owned judge client or an endpoint-based evaluator (a
 hosted HTTP endpoint plus a project connection, `azure-ai-projects>=2.11`); neither is
 implemented.
+### Judged replay lane
+
+Hosted Agent CI keeps two replay lanes. The blocking protocol smoke runs the 3 cases of
+[replay_cases.json](datasets/replay_cases.json). The non-blocking `judged-replay` job
+(`continue-on-error`, 45-minute timeout, after the smoke and its evaluators) runs the 9
+cases of [judged_cases.json](datasets/judged_cases.json), scores them with the
+`mcp_replay_judged` case set and adds a section to the sticky PR comment. Neither lane
+runs from forks, and neither is a schedule or manual dispatch. Reproduce the judged lane locally:
+
+```powershell
+rtk proxy uv run --project evals --extra model python run_mcp_replay.py --project-endpoint <endpoint> --model <deployment> --dataset evals\datasets\judged_cases.json --output evals\results\judged-replay.json
+rtk proxy uv run --project evals --extra model python -m banking_evals.foundry.run --case-set mcp_replay_judged --report evals\results\judged-replay.json --output evals\results\foundry-judged-replay.json --markdown-output evals\results\foundry-judged-replay.md --submit
+```
+
+Tables of more than 8 cases are collapsed, and the comment drops the judged section for a
+link to the run when it nears GitHub's size limit. The budget per PR is 12 replay turns
+(about 2 to 3 model calls each across triage and the specialist) plus up to 8 built-in
+and 1 rubric judge call per case and run, an unmeasured estimate that fits the
+`gpt-5.4` deployment capacity of 50; the Development-only judge deployment must hold
+the same headroom. Calibration answers in [calibration/](calibration) are checked
+offline only; they carry no query or tool fixtures, so scoring them in Foundry needs
+those fixtures first.
+
 A judge becomes blocking only after authorized calibration on known-good and
 known-bad transcripts and a recorded known-failure list. The semantic synthetic
 cases and the held-out dataset are not exported by this runner: semantic answers

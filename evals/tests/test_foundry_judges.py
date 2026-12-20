@@ -300,6 +300,16 @@ def test_markdown_report_has_one_table_per_foundry_run_with_links_and_no_payload
     assert "Run 1" not in foundry_report.render_markdown({"case_set": "mcp_replay", "status": "not_submitted"})
 
 
+def test_large_case_tables_are_collapsed_in_the_report():
+    summary = {"case_set": "mcp_replay_judged", "status": "completed",
+               "runs": [{"run_id": "r1", "status": "completed", "evaluators": ["relevance"]}]}
+    for count, expected in ((foundry_report.COLLAPSE_AFTER, False), (foundry_report.COLLAPSE_AFTER + 1, True)):
+        summary["cases"] = {f"case_{n}": {"relevance": {"status": "passed", "score": 5}} for n in range(count)}
+        text = foundry_report.render_markdown(summary)
+        assert ("<details><summary>Results per case" in text) is expected
+        assert text.count("<details>") == text.count("</details>")
+
+
 def test_low_scoring_calibration_answers_reach_a_configured_judge():
     rows = [json.loads(line) for line in (ROOT / "evals" / "calibration" / "low-scoring-answers.jsonl")
             .read_text(encoding="utf-8").splitlines()]
