@@ -9,10 +9,10 @@ dependencies = [
     "banking-shared[telemetry]",
     "fastmcp==3.4.7",
     "pydantic==2.13.5",
-    "fastapi[all]==0.141.1",
+    "fastapi[all]==0.168.3",
     "psycopg[binary]>=3.2,<4",
     "sqlmodel>=0.0.24,<1",
-    "uvicorn==0.54.0",
+    "uvicorn==0.58.0",
     "pyjwt==2.10.1",
     "authlib==1.9.5",
 ]
