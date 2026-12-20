@@ -373,6 +373,11 @@ jobs:
             --case-set mcp_replay_judged --report evals/results/judged-replay.json \
             --output evals/results/foundry-judged-replay.json \
             --markdown-output evals/results/foundry-judged-replay.md --submit
+      - name: Score known-bad calibration answers
+        run: |
+          uv run --project evals --frozen --no-sync python -m banking_evals.foundry.calibration \
+            --output evals/results/foundry-calibration.json \
+            --markdown-output evals/results/foundry-calibration.md --submit
       - name: Publish evaluator summary
         if: always()
         shell: bash
@@ -381,6 +386,9 @@ jobs:
             { echo "## Foundry evaluators (judged cases)"; echo; cat evals/results/foundry-judged-replay.md; } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Judged replay evaluator status was not produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f evals/results/foundry-calibration.md ]; then
+            { echo "## Foundry calibration"; echo; cat evals/results/foundry-calibration.md; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload judged replay evidence
         if: always()
@@ -391,6 +399,8 @@ jobs:
             evals/results/judged-replay.json
             evals/results/foundry-judged-replay.json
             evals/results/foundry-judged-replay.md
+            evals/results/foundry-calibration.json
+            evals/results/foundry-calibration.md
           retention-days: 14
           if-no-files-found: ignore
 
@@ -462,7 +472,8 @@ jobs:
             if (!judged) {
               judged = needs['judged-replay'].result === 'skipped' ? 'Not run.' : 'No evaluator status was produced.';
             }
-            const compose = (judgedSection) => `${marker}\n**Evaluation gate:** ${needs['evaluation-gate'].result}\n\n${replay}\n\n## Foundry evaluators\n\n${judges}\n\n## Foundry evaluators (judged cases)\n\n${judgedSection}\n\n[Run and evidence artifacts](${run})\n\nCommit: ${context.payload.pull_request.head.sha}`;
+            const calibration = read('report/foundry-calibration.md');
+            const compose = (judgedSection) => `${marker}\n**Evaluation gate:** ${needs['evaluation-gate'].result}\n\n${replay}\n\n## Foundry evaluators\n\n${judges}\n\n## Foundry evaluators (judged cases)\n\n${judgedSection}\n\n${calibration ? `## Foundry calibration\n\n${calibration}\n\n` : ''}[Run and evidence artifacts](${run})\n\nCommit: ${context.payload.pull_request.head.sha}`;
             let body = compose(judged);
             if (body.length > 60000) {
               body = compose('The judged-case report is too long for this comment; see the run summary and artifacts.');
