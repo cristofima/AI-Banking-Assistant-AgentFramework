@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: Development
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/cd-azure
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}

@@ -30,12 +30,12 @@ runs:
   using: composite
   steps:
     - name: Set up Python
-      uses: actions/setup-python@v7.0.0
+      uses: actions/setup-python@v7.1.0
       with:
         python-version: ${{ inputs.python-version }}
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v10.3.3
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         enable-cache: true
         save-cache: true
@@ -112,7 +112,7 @@ runs:
 
     - name: Upload test and coverage artifacts
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v7.0.1
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: ${{ inputs.artifact-name }}
         path: |
@@ -138,7 +138,7 @@ runs:
 
     - name: Test report
       if: ${{ !cancelled() && github.event_name == 'push' && hashFiles(format('{0}/junit.xml', inputs.project-path)) != '' }}
-      uses: dorny/test-reporter@v3.0.0
+      uses: dorny/test-reporter@v3.3.1
       with:
         name: Pytest Results (${{ inputs.project-path }})
         path: ${{ inputs.project-path }}/junit.xml

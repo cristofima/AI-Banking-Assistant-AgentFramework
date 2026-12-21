@@ -62,7 +62,7 @@ jobs:
         run: node --test .github/actions/appservice-preflight/hosted.test.cjs .github/actions/appservice-preflight/preflight.test.cjs
       - name: Verify evaluation report script
         run: node --test .github/scripts/evaluation-report.test.cjs
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
@@ -93,7 +93,7 @@ jobs:
         run: uv run --project evals --frozen --no-sync python -m pytest app/agent/tests -q --junitxml=app/agent/junit.xml
       - name: Upload agent test results
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: agent-test-results
           path: app/agent/junit.xml
@@ -114,7 +114,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
@@ -138,7 +138,7 @@ jobs:
           fi
       - name: Upload offline dispute evidence
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: dispute-offline-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -163,7 +163,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
@@ -176,7 +176,7 @@ jobs:
         run: uv run --project evals --frozen --no-sync python -m banking_evals.semantic.technical --evidence evals/datasets/semantic_technical_evidence.json --output evals/results/semantic-technical.json
       - name: Upload deterministic technical evidence
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: semantic-technical-offline-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -210,7 +210,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
@@ -227,7 +227,7 @@ jobs:
       - name: Install evaluation dependencies
         run: uv sync --project evals --extra offline --extra model --frozen
       - name: Azure model login
-        uses: azure/login@v2
+        uses: azure/login@v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -254,7 +254,7 @@ jobs:
           exit "$status"
       - name: Upload synthetic replay evidence
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: mcp-replay-smoke-${{ github.run_id }}-${{ github.run_attempt }}
           path: evals/results/
@@ -283,7 +283,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
@@ -295,7 +295,7 @@ jobs:
           name: mcp-replay-smoke-${{ github.run_id }}-${{ github.run_attempt }}
           path: evals/results/
       - name: Azure model login
-        uses: azure/login@v2
+        uses: azure/login@v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -317,7 +317,7 @@ jobs:
           fi
       - name: Upload evaluator status
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: foundry-evaluators-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -349,14 +349,14 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
           enable-cache: true
       - name: Install evaluation dependencies
         run: uv sync --project evals --extra offline --extra model --frozen
       - name: Azure model login
-        uses: azure/login@v2
+        uses: azure/login@v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -396,7 +396,7 @@ jobs:
           fi
       - name: Upload judged replay evidence
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: judged-replay-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -459,7 +459,7 @@ jobs:
           name: judged-replay-${{ github.run_id }}-${{ github.run_attempt }}
           path: report/
       - name: Update PR evaluation report
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         env:
           NEEDS: ${{ toJSON(needs) }}
         with:
