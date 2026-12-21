@@ -328,6 +328,56 @@ def test_evidence_drift_requires_refresh_without_recording_verdict(
     assert decision(service).effects["amount"] == "15.0000"
 
 
+def test_stale_versions_and_second_verdict_are_rejected_without_changing_the_case(
+    factory: Callable[[], Session],
+) -> None:
+    service = OperatorCaseService(factory)
+    claimed = service.claim_case("case", PRINCIPAL)
+    for case_version, evidence_version, code in (
+        (claimed.caseVersion - 1, claimed.evidenceVersion, "CASE_VERSION_CONFLICT"),
+        (claimed.caseVersion, claimed.evidenceVersion + 1, "EVIDENCE_VERSION_CONFLICT"),
+    ):
+        with pytest.raises(AdjudicationConflict, match=code):
+            service.adjudicate("case", PRINCIPAL, AdjudicateRequest(
+                verdict="invalid", rationale="Stale decision", expected_case_version=case_version,
+                expected_evidence_version=evidence_version,
+            ))
+    assert service.get_case("case", PRINCIPAL).verdict is None
+    decision(service, "invalid")
+    with pytest.raises(AdjudicationConflict, match="CASE_VERDICT_CONFLICT"):
+        decision(service, "valid")
+    with factory() as session:
+        assert session.exec(select(RuntimePosting)).all() == []
+
+
+def test_unclaimed_case_cannot_be_adjudicated_or_protected(factory: Callable[[], Session]) -> None:
+    service = OperatorCaseService(factory)
+    with pytest.raises(LookupError):
+        service.adjudicate("case", PRINCIPAL, AdjudicateRequest(
+            verdict="valid", rationale="Unclaimed", expected_case_version=1, expected_evidence_version=1,
+        ))
+    with pytest.raises(LookupError):
+        service.protect_card("case", PRINCIPAL, CardProtectionRequest(
+            expected_case_version=1, rationale="Unclaimed", blocked=True,
+        ))
+    with factory() as session:
+        assert session.get(SupportCase, "case").verdict is None
+
+
+def test_card_protection_rejects_a_non_card_dispute_product(factory: Callable[[], Session]) -> None:
+    service = OperatorCaseService(factory)
+    claimed = service.claim_case("case", PRINCIPAL)
+    with factory() as session:
+        case = session.get(SupportCase, "case")
+        case.product_id = "savings"
+        session.add(case)
+        session.commit()
+    with pytest.raises(AdjudicationConflict, match="CARD_PROTECTION_NOT_ELIGIBLE"):
+        service.protect_card("case", PRINCIPAL, CardProtectionRequest(
+            expected_case_version=claimed.caseVersion, rationale="Not a card", blocked=True,
+        ))
+
+
 def test_missing_customer_consent_cannot_adjudicate(factory: Callable[[], Session]) -> None:
     service = OperatorCaseService(factory)
     claimed = service.claim_case("case", PRINCIPAL)
