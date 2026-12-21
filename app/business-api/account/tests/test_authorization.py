@@ -341,6 +341,31 @@ async def test_mcp_account_list_schema_and_no_username_read(
     assert denied.is_error
 
 
+async def test_mcp_card_and_beneficiary_tools_state_customer_wide_and_unavailable_semantics(
+    session_factory: Callable[[], Session], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(mcp_tools, "account_service", AccountService(session_factory))
+    monkeypatch.setattr(mcp_tools, "card_service_singleton", CardService(session_factory))
+    monkeypatch.setattr(mcp_tools, "get_customer_id", lambda headers: "customer-owned")
+    async with Client(mcp_tools.mcp) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+        cards = await client.call_tool(
+            "getCreditCards", {"product_number": "ACCOUNT-SOURCE-NUMBER"},
+        )
+        beneficiaries = await client.call_tool(
+            "getRegisteredBeneficiary", {"product_number": "ACCOUNT-SOURCE-NUMBER"},
+            raise_on_error=False,
+        )
+
+    card_description = tools["getCreditCards"].description or ""
+    assert "customer-wide" in card_description
+    assert "never implies that a card is bound" in card_description
+    assert "unavailable" in (tools["getRegisteredBeneficiary"].description or "")
+    assert "4111 **** **** 1111" in " ".join(content.text for content in cards.content)
+    assert beneficiaries.is_error
+    assert "unavailable" in " ".join(content.text for content in beneficiaries.content)
+
+
 def test_account_list_without_username_returns_empty_for_customer_without_accounts(
     session_factory: Callable[[], Session],
 ) -> None:

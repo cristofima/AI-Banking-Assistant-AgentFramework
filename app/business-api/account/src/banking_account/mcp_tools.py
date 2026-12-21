@@ -35,7 +35,13 @@ def get_account_details(
     return account_service.get_account_details(product_number, get_customer_id(headers))
 
 
-@mcp.tool(name="getRegisteredBeneficiary", description="Get list of registered beneficiaries for a specific account")
+@mcp.tool(
+    name="getRegisteredBeneficiary",
+    description=(
+        "Registered beneficiaries are not available for persisted products; this tool "
+        "returns an explicit unavailable error for an owned account, never an empty list"
+    ),
+)
 def get_registered_beneficiary(
     product_number: Annotated[str, "Account product number; never a product id"],
     headers: dict[str, str] = CurrentHeaders(),
@@ -43,7 +49,14 @@ def get_registered_beneficiary(
     return account_service.get_registered_beneficiary(product_number, get_customer_id(headers))
 
 
-@mcp.tool(name="getCreditCards", description="Get the list of credit cards bound to an account")
+@mcp.tool(
+    name="getCreditCards",
+    description=(
+        "List the authenticated customer's Debit Card and Credit Card products. The account "
+        "number only verifies ownership; the result is customer-wide and never implies that a "
+        "card is bound to that account"
+    ),
+)
 def get_credit_cards(
     product_number: Annotated[str, "Account product number; never a product id"],
     headers: dict[str, str] = CurrentHeaders(),
