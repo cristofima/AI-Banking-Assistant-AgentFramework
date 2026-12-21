@@ -91,19 +91,6 @@ class TransactionService:
                 statement = statement.where(TransactionRecord.channel == payment_type)
             return _execute_transactions(session, statement.limit(MAX_SEARCH_RESULTS), product)
 
-    def notify_transaction(
-        self,
-        account_id: str,
-        transaction: Transaction,
-        customer_id: str,
-    ) -> None:
-        logger.info("notify_transaction called with account_id=%s", account_id)
-        if transaction.product_number not in (None, account_id):
-            raise ValueError("Transaction product_number does not match the requested number")
-        with self._session_factory() as session:
-            _get_owned_product(session, account_id, customer_id)
-        raise RuntimeError("Transaction creation is unavailable for persisted records")
-
     def get_transaction_history(
         self,
         account_id: str,

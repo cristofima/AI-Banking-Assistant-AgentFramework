@@ -201,23 +201,6 @@ class CardService:
                 candidates=candidates,
             )
 
-    def recharge_card(self, card_id: str, amount: float, customer_id: str) -> Card:
-        self._authorize_card(card_id, customer_id)
-        if amount <= 0:
-            raise ValueError("Amount must be greater than zero")
-        raise OperationUnavailable("Card recharge is unavailable for persisted products")
-
-    def pay_with_card(self, card_id: str, amount: float, customer_id: str) -> Card:
-        self._authorize_card(card_id, customer_id)
-        if amount <= 0:
-            raise ValueError("Amount must be greater than zero")
-        raise OperationUnavailable("Card payment is unavailable for persisted products")
-
-    def _authorize_card(self, card_id: str, customer_id: str) -> None:
-        _require_identifier(card_id, "CardId")
-        with self._session_factory() as session:
-            _get_owned_product(session, card_id, customer_id, CARD_PRODUCT_TYPES)
-
 
 card_service_singleton = CardService()
 account_service_singleton = AccountService()
