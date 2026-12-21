@@ -58,7 +58,8 @@ for current namespaces and responsibilities.
 Account and Transaction share one implementation of customer JWT verification and
 current-Identity introspection (`banking_shared.jwt_identity`, including
 `introspect_token`, also used by Transaction operator auth) and of MCP principal
-verification (`banking_shared.internal_identity`). Change these once in Shared;
+verification (`banking_shared.internal_identity`), and of the customer-ownership helpers
+`require_identifier` and `get_owned_product` (`banking_shared.ownership`). Change these once in Shared;
 do not copy them back into a service. Their generic tests live in Account, while
 Transaction keeps only its dispute-route and mutation tests. Synthetic JWT/HMAC
 fixtures shared by both suites live in `banking_shared.testing`. Sonar runs
