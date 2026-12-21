@@ -484,6 +484,17 @@ require a model run, and the held-out dataset runs through the azd recipe.
 Model-backed tests carry the `eval` pytest marker, which the default `addopts`
 (`-m 'not eval'`) excludes; offline CI never selects it.
 
+### CI job routing
+
+[.github/path-filters/eval.yml](../.github/path-filters/eval.yml) maps changed paths to the
+Hosted Agent CI jobs (`build_and_test`, `dispute_offline`, `semantic_offline`,
+`replay_smoke`); Markdown and `evals/results/**` select none. The workflow-level `paths:`
+list in `ci-hosted-agent.yml` only decides whether the workflow starts and must stay a
+superset of every pattern in that file. `evals/tests/test_path_filters.py` pins both
+contracts: representative paths and every committed dataset select their jobs, and a
+pattern missing from the workflow list fails the test. Add a new dataset or source
+directory to the matching filter group before relying on CI to run it.
+
 ### Offline checks and open acceptance
 
 Run the focused offline regressions from the repository root:
