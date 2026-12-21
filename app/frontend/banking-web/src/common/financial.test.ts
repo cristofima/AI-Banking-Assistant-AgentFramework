@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FinancialTransaction } from "../api/financialClient";
-import { canReportDispute, decimalString, decimalUnits, summarizeTransactions } from "./financial";
+import { calendarDate, canReportDispute, decimalString, decimalUnits, summarizeTransactions } from "./financial";
 
 function transaction(overrides: Partial<FinancialTransaction> = {}): FinancialTransaction {
     return {
@@ -42,6 +42,10 @@ describe("financial movement policy", () => {
         expect(summary.excluded).toBe(4);
         expect(summary.currencies.get("USD")).toEqual({ inflow: 3000n, outflow: 20000n, count: 3 });
         expect(summary.currencies.get("EUR")).toEqual({ inflow: 30000n, outflow: 0n, count: 1 });
+    });
+    it("formats calendar dates from local components without UTC shifting", () => {
+        expect(calendarDate(new Date(2026, 0, 5, 23, 59, 59))).toBe("2026-01-05");
+        expect(calendarDate(new Date(2026, 11, 31, 0, 0, 0))).toBe("2026-12-31");
     });
     it("keeps an empty result distinct from unavailable data", () => {
         const summary = summarizeTransactions([]);
