@@ -69,9 +69,9 @@ runs:
             exit 1
           fi
         fi
-    - uses: Azure/setup-azd@v2
+    - uses: Azure/setup-azd@v2.4.1
     - name: Azure login
-      uses: azure/login@v2
+      uses: azure/login@v3.1.1
       with:
         client-id: ${{ inputs.client-id }}
         tenant-id: ${{ inputs.tenant-id }}
