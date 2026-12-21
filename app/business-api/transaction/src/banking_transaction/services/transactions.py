@@ -7,6 +7,8 @@ from typing import Any
 
 from banking_shared.database import create_session
 from banking_shared.models import Product, TransactionRecord
+from banking_shared.ownership import get_owned_product as _get_owned_product
+from banking_shared.ownership import require_identifier as _require_identifier
 from banking_shared.product_types import CARD_PRODUCT_TYPES
 from banking_transaction.models.transactions import Transaction
 from sqlalchemy import func
@@ -167,31 +169,6 @@ def _history_page(
 
 
 transaction_service_singleton = TransactionService()
-
-
-def _require_identifier(value: str, field_name: str) -> None:
-    if not value or not value.strip():
-        raise ValueError(f"{field_name} is empty or null")
-
-
-def _get_owned_product(
-    session: Session,
-    product_id: str,
-    customer_id: str,
-    product_types: tuple[str, ...] | None = None,
-) -> Product:
-    _require_identifier(product_id, "AccountId")
-    statement = (
-        select(Product)
-        .where(Product.product_number == product_id)
-        .where(Product.customer_id == customer_id)
-    )
-    if product_types is not None:
-        statement = statement.where(Product.product_type.in_(product_types))
-    products = session.exec(statement.limit(2)).all()
-    if len(products) != 1:
-        raise PermissionError("Account does not belong to the authenticated customer")
-    return products[0]
 
 
 def _transaction_statement(
