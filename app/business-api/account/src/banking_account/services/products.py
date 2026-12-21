@@ -6,6 +6,8 @@ from collections.abc import Callable
 
 from banking_shared.database import create_session
 from banking_shared.models import Customer, Product
+from banking_shared.ownership import get_owned_product as _get_owned_product
+from banking_shared.ownership import require_identifier as _require_identifier
 from banking_shared.runtime import project_runtime, project_runtime_many
 from banking_shared.product_types import (
     ACCOUNT_PRODUCT_TYPES,
@@ -199,50 +201,9 @@ class CardService:
                 candidates=candidates,
             )
 
-    def recharge_card(self, card_id: str, amount: float, customer_id: str) -> Card:
-        self._authorize_card(card_id, customer_id)
-        if amount <= 0:
-            raise ValueError("Amount must be greater than zero")
-        raise OperationUnavailable("Card recharge is unavailable for persisted products")
-
-    def pay_with_card(self, card_id: str, amount: float, customer_id: str) -> Card:
-        self._authorize_card(card_id, customer_id)
-        if amount <= 0:
-            raise ValueError("Amount must be greater than zero")
-        raise OperationUnavailable("Card payment is unavailable for persisted products")
-
-    def _authorize_card(self, card_id: str, customer_id: str) -> None:
-        _require_identifier(card_id, "CardId")
-        with self._session_factory() as session:
-            _get_owned_product(session, card_id, customer_id, CARD_PRODUCT_TYPES)
-
 
 card_service_singleton = CardService()
 account_service_singleton = AccountService()
-
-
-def _require_identifier(value: str, field_name: str) -> None:
-    if not value or not value.strip():
-        raise ValueError(f"{field_name} is empty or null")
-
-
-def _get_owned_product(
-    session: Session,
-    product_id: str,
-    customer_id: str,
-    product_types: tuple[str, ...] | None = None,
-) -> Product:
-    statement = (
-        select(Product)
-        .where(Product.product_number == product_id)
-        .where(Product.customer_id == customer_id)
-    )
-    if product_types is not None:
-        statement = statement.where(Product.product_type.in_(product_types))
-    products = session.exec(statement.limit(2)).all()
-    if len(products) != 1:
-        raise PermissionError("Account does not belong to the authenticated customer")
-    return products[0]
 
 
 def _verified_card_lookup_number(

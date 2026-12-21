@@ -5,7 +5,7 @@ import logging
 from typing import Annotated
 
 from banking_shared.jwt_identity import get_jwt_customer_id
-from banking_transaction.models.transactions import Transaction, TransactionPage
+from banking_transaction.models.transactions import TransactionPage
 from banking_transaction.services.transactions import transaction_service_singleton as service
 
 logger = logging.getLogger(__name__)
@@ -97,28 +97,4 @@ def get_transactions(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
     except Exception:
         logger.exception("Unexpected error while getting transactions")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal error")
-
-
-@router.post("/{account_id}", status_code=status.HTTP_204_NO_CONTENT)
-def notify_transaction(
-    account_id: str,
-    transaction: Transaction,
-    customer_id: Annotated[str, Depends(get_jwt_customer_id)],
-):
-    """Notify a new transaction for an account.
-    """
-    logger.info("Received request to notify transaction for accountid[%s]. %s", account_id, transaction.json())
-    try:
-        service.notify_transaction(account_id, transaction, customer_id)
-    except PermissionError as error:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
-    except ValueError as ve:
-        logger.exception("Validation error while notifying transaction")
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
-    except RuntimeError as re:
-        logger.exception("Runtime error while notifying transaction")
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(re))
-    except Exception:
-        logger.exception("Unexpected error while notifying transaction")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal error")

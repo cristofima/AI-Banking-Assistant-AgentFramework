@@ -145,9 +145,7 @@ REST endpoints (`/api` prefix):
 
 - **`GET /accounts`** - List every bank account owned by the authenticated customer
 - **`GET /cards`** - List every card owned by the authenticated customer
-- **`GET /accounts/{product_number}/cards`**, **`GET /cards/{product_number}`**,
-  **`POST /cards/{card_id}/recharge`**, **`POST /cards/{card_id}/pay`** - existing
-  single-resource operations (recharge/pay are unavailable for persisted products)
+- **`GET /accounts/{product_number}/cards`**, **`GET /cards/{product_number}`** - single-resource reads
 
 ### Transaction Service (Port 8071)
 

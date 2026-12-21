@@ -186,18 +186,6 @@ def test_multiple_accounts_share_customer_card_catalog(
     assert [card.number for card in second] == ["4111 **** **** 1111"]
 
 
-@pytest.mark.parametrize("message", ["unavailable", "not found", "changed domain wording"])
-@pytest.mark.parametrize("status_code", [400, 404, 503])
-def test_domain_http_status_is_independent_of_prose(message: str, status_code: int) -> None:
-    from banking_account.services.errors import AccountOperationError
-
-    error = routers._to_runtime_http_error(AccountOperationError(message, status_code=status_code))
-
-    assert error.status_code == status_code
-    assert error.detail == message
-    assert routers._to_runtime_http_error(RuntimeError(message)).status_code == 400
-
-
 def test_foreign_product_numbers_are_denied(session_factory: Callable[[], Session]) -> None:
     with session_factory() as session:
         for product_id in ("account-foreign", "card-foreign"):

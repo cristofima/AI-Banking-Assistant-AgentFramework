@@ -426,7 +426,18 @@ implemented.
 
 ### Judged replay lane
 
-Hosted Agent CI keeps two replay lanes. The blocking protocol smoke runs the 3 cases of
+The PR comment has two Foundry sections because Hosted Agent CI keeps two replay lanes with
+different jobs. `## Foundry evaluators` scores the 3 cases of the blocking protocol smoke:
+the transcripts already exist, so judging them costs only judge calls, but the set is
+deliberately small because every case there can fail a required check on model flake.
+`## Foundry evaluators (judged cases)` scores the larger `judged_cases.json` set in a
+separate non-blocking job, so the judges see more behaviors (declines, follow-ups, empty
+results, tool errors, injected tool text) without growing the blocking smoke, its runtime
+or its flake surface. The two sections use different case sets (`mcp_replay` and
+`mcp_replay_judged`) and therefore their own known failures and per-case rubrics, and
+their verdicts are never combined.
+
+The blocking protocol smoke runs the 3 cases of
 [replay_cases.json](datasets/replay_cases.json). The non-blocking `judged-replay` job
 (`continue-on-error`, 45-minute timeout, after the smoke and its evaluators) runs the 9
 cases of [judged_cases.json](datasets/judged_cases.json), scores them with the
@@ -472,6 +483,17 @@ require a model run, and the held-out dataset runs through the azd recipe.
 
 Model-backed tests carry the `eval` pytest marker, which the default `addopts`
 (`-m 'not eval'`) excludes; offline CI never selects it.
+
+### CI job routing
+
+[.github/path-filters/eval.yml](../.github/path-filters/eval.yml) maps changed paths to the
+Hosted Agent CI jobs (`build_and_test`, `dispute_offline`, `semantic_offline`,
+`replay_smoke`); Markdown and `evals/results/**` select none. The workflow-level `paths:`
+list in `ci-hosted-agent.yml` only decides whether the workflow starts and must stay a
+superset of every pattern in that file. `evals/tests/test_path_filters.py` pins both
+contracts: representative paths and every committed dataset select their jobs, and a
+pattern missing from the workflow list fails the test. Add a new dataset or source
+directory to the matching filter group before relying on CI to run it.
 
 ### Offline checks and open acceptance
 

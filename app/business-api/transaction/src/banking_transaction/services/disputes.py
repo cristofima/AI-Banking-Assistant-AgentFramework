@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from banking_shared.database import create_session
+from banking_shared.ownership import require_identifier as _require_identifier
 from banking_shared.models import (
     Product,
     SupportCase,
@@ -385,11 +386,6 @@ def _eligible_intake(
     _ensure_no_active_case(session, transaction_id, customer_id)
     _ensure_within_dispute_window(transaction.transaction_date)
     return transaction, product
-
-
-def _require_identifier(value: str, field_name: str) -> None:
-    if not value or not value.strip():
-        raise ValueError(f"{field_name} is empty or null")
 
 
 def _get_owned_transaction(
