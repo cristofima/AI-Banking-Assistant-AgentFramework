@@ -269,6 +269,47 @@ def test_transaction_history_paginates_and_filters_by_inclusive_date_window(
     assert first_page[0].currency == "USD"
 
 
+def test_transaction_history_date_window_includes_whole_end_day_and_excludes_next_day(
+    session_factory: Callable[[], Session],
+) -> None:
+    with session_factory() as session:
+        session.add_all(
+            TransactionRecord(
+                transaction_id=transaction_id,
+                transaction_date=moment,
+                process_date=moment.date(),
+                product_id="account-owned",
+                customer_id="customer-owned",
+                transaction_type="deposit",
+                amount=Decimal("1.0000"),
+                currency="USD",
+            )
+            for transaction_id, moment in {
+                "edge-start": datetime(2026, 7, 10, 0, 0, 0),
+                "edge-end": datetime(2026, 7, 10, 23, 59, 59, 999999),
+                "edge-before": datetime(2026, 7, 9, 23, 59, 59, 999999),
+                "edge-after": datetime(2026, 7, 11, 0, 0, 0),
+            }.items()
+        )
+        session.commit()
+    service = TransactionService(session_factory)
+
+    page, total = service.get_transaction_history(
+        "ACCOUNT-NUMBER", "customer-owned",
+        start_date=date(2026, 7, 10), end_date=date(2026, 7, 10),
+        limit=10, offset=0,
+    )
+    beyond, beyond_total = service.get_transaction_history(
+        "ACCOUNT-NUMBER", "customer-owned",
+        start_date=date(2026, 7, 10), end_date=date(2026, 7, 10),
+        limit=10, offset=2,
+    )
+
+    assert total == 2
+    assert {transaction.id for transaction in page} == {"edge-start", "edge-end"}
+    assert beyond == [] and beyond_total == 2
+
+
 def test_transaction_history_rest_endpoint_requires_jwt_identity(
     session_factory: Callable[[], Session],
     monkeypatch: pytest.MonkeyPatch,
